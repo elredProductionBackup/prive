@@ -396,9 +396,9 @@ export const EVENTS: PracticeEvent[] = [
             "**Automating the Routine:** Digital Twin and Agentic AI",
         ],
         sessions: [
-            { date: "14th December", label: "Bangalore" },
+            { date: "14th December", label: "Mumbai" },
             { date: "15th December", label: "Hyderabad" },
-            { date: "16th December", label: "Mumbai" },
+            { date: "16th December", label: "Bangalore" },
             { date: "17th December", label: "Delhi" },
         ],
         audience: "For leaders and managers in supply chain, distribution, procurement, planning and sales operations at consumer product companies.",
