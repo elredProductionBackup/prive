@@ -18,6 +18,30 @@ export type Slide = {
 export const SLIDES: Slide[] = [
     {
         type: "image",
+        title: "Consumer Judgments and Choices",
+        alt: "Jonathan Levav of Stanford Business School leading his two-day session on consumer judgment and choice for business leaders and founders at Privé, November 2026",
+        subtitle: "JONATHAN LEVAV SESSION",
+        gallery: [
+            `https://assets-pretest.elred.io/prive/events/prive-past-jonathan-levav-session-day-1-nov-2026.png`,
+            `https://assets-pretest.elred.io/prive/events/prive-past-jonathan-levav-session-day-2-nov-2026.png`,
+        ],
+    },
+    {
+        type: "image",
+        title: "Get Unstuck: Breaking Through the Middle Management Plateau",
+        alt: "Sunder Ramachandran leading the Get Unstuck workshop for middle managers at Privé, November 2026",
+        subtitle: "SUNDER RAMACHANDRAN SESSION",
+        gallery: [`https://assets-pretest.elred.io/prive/events/prive-past-sunder-ramachandran-session-nov-2026.png`],
+    },
+    {
+        type: "image",
+        title: "A One-Day Programme on Finance Management",
+        alt: "Dr. Anil Lamba leading the one-day Finance Management programme at Privé, October 2026",
+        subtitle: "ANIL LAMBA SESSION",
+        gallery: [`https://assets-pretest.elred.io/prive/events/prive-past-anil-lamba-session-oct-2026.jpeg`],
+    },
+    {
+        type: "image",
         title: "Leadership Intelligence in an AI Era",
         alt: "Oded Netzer leading the Leadership Intelligence in an AI Era session at Privé, July 2026",
         subtitle: "ODED NETZER SESSION",
