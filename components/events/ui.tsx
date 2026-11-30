@@ -4,7 +4,7 @@ import * as React from "react"
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { AnimatePresence, motion } from "framer-motion"
-import type { Module, Point, PracticeEvent } from "@/content/events"
+import type { Module, Point, PracticeEvent, Session } from "@/content/events"
 import { openInvitation, useScrollLock } from "@/lib/site"
 
 /* ───────────── Tokens ───────────── */
@@ -47,6 +47,9 @@ export function shortDate(s = "") {
 
 export const isImageKind = (ev: PracticeEvent) => ev.kind === "image"
 
+// Sessions that have a venue (multi-city runs)
+export const venueSessions = (ev: PracticeEvent) => (ev.sessions || []).filter((s) => s.venue)
+
 // One "I am Interested" button per event (events marked `register: true`).
 // It opens the on-site invitation form (components/site/InvitationModal) for that event.
 export function registerTargets(ev: PracticeEvent) {
@@ -58,7 +61,8 @@ export function requestInvitation(ev: PracticeEvent) {
     const strip = (t = "") => t.replace(/\*+$/, "").trim()
     const heading = strip(ev.speaker?.name || ev.calTitle || ev.title)
     const subheading = strip(ev.popupTitle || ev.title)
-    const details = [popupDateText(ev), ev.location].filter(Boolean).join(" · ")
+    const cities = Array.from(new Set(venueSessions(ev).map((s) => s.label).filter(Boolean))).join(", ")
+    const details = [popupDateText(ev), ev.location || cities].filter(Boolean).join(" · ")
     openInvitation({ eventId: ev.id, heading, subheading: subheading === heading ? "" : subheading, details })
 }
 
@@ -264,6 +268,11 @@ const ShareIcon = () => (
     <svg {...svgBase(16)}>
         <path d="M12 3v12M7.5 7.5 12 3l4.5 4.5" stroke="#2A2725" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M5 12.5V18a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18v-5.5" stroke="#2A2725" strokeWidth="1.9" strokeLinecap="round" />
+    </svg>
+)
+const ExternalIcon = ({ color = C.label, size = 14 }: IconProps) => (
+    <svg {...svgBase(size)}>
+        <path d="M14 4h6v6M20 4l-9 9M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" stroke={color} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
 )
 export const LinkedInIcon = ({ size = 28 }: { size?: number }) => (
@@ -803,6 +812,47 @@ function Footer({ ev, past, onClose, pad, mobile }: { ev: PracticeEvent; past: b
     )
 }
 
+// One box per date in the popup: date + city, venue name, full address. Opens the venue in Google Maps.
+function VenueCard({ s, mobile }: { s: Session; mobile: boolean }) {
+    const v = s.venue!
+    const when = [s.date, s.label].filter(Boolean).join(", ")
+    return (
+        <motion.a
+            href={v.maps}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${when}: ${v.full}. Opens Google Maps in a new tab`}
+            whileHover={{ borderColor: C.divider, backgroundColor: "#FDFAF6" }}
+            whileTap={{ scale: 0.99 }}
+            style={{
+                display: "flex",
+                gap: 12,
+                alignItems: "flex-start",
+                padding: mobile ? "14px 14px 16px" : "16px 18px 18px",
+                borderRadius: 10,
+                border: "1px solid",
+                borderColor: C.line,
+                backgroundColor: "#FFFFFF",
+                color: C.text,
+                textDecoration: "none",
+            }}
+        >
+            <span style={{ width: 36, height: 36, borderRadius: "50%", background: C.breakBg, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <PinIcon color={C.accent} size={19} />
+            </span>
+            <span style={{ minWidth: 0, flex: 1 }}>
+                <span style={{ display: "block", color: C.accent, fontSize: 14, fontWeight: 600, lineHeight: 1.4 }}>{when}</span>
+                <span style={{ display: "block", fontFamily: F.serif, fontWeight: 700, fontSize: mobile ? 16.5 : 17.5, lineHeight: 1.3, marginTop: 4 }}>{v.name}</span>
+                <span style={{ display: "block", fontSize: 14.5, lineHeight: 1.45, color: C.muted, marginTop: 4 }}>{v.address}</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5, marginTop: 10, fontSize: 14, fontWeight: 600, color: C.label }}>
+                    Open in Google Maps
+                    <ExternalIcon />
+                </span>
+            </span>
+        </motion.a>
+    )
+}
+
 function PointItem({ pt }: { pt: Point }) {
     if (typeof pt === "string") return <li style={{ marginTop: 2 }}>{inline(pt)}</li>
     return (
@@ -846,8 +896,10 @@ function ModuleList({ ev, mobile }: { ev: PracticeEvent; mobile: boolean }) {
                             </span>
                         </div>
                     )
-                // A "continued" module keeps the number of the one before it
-                const label = m.plain ? m.title : `${ev.moduleLabel || "Module"} ${m.continued ? Math.max(n, 1) : ++n}`
+                // `label` replaces "Module N" (Opening, Bonus, Close) and doesn't count.
+                // A "continued" module keeps the number of the one before it.
+                const label = m.label || (m.plain ? m.title : `${ev.moduleLabel || "Module"} ${m.continued ? Math.max(n, 1) : ++n}`)
+                const showTitle = !!m.label || !m.plain
                 const parts = [{ text: m.text, points: m.points }, ...(m.parts || [])] as { title?: string; text?: string[]; points?: Point[] }[]
                 return (
                     <div key={i} style={{ border: `1px solid ${C.line}`, borderRadius: 10, display: "flex", gap: 12, alignItems: "flex-start", padding: mobile ? "18px 16px" : 20 }}>
@@ -862,7 +914,7 @@ function ModuleList({ ev, mobile }: { ev: PracticeEvent; mobile: boolean }) {
                                     </div>
                                 )}
                             </div>
-                            {!m.plain && <div style={titleStyle}>{m.title}</div>}
+                            {showTitle && <div style={titleStyle}>{m.title}</div>}
                             {parts.map((p, pi) => (
                                 <React.Fragment key={pi}>
                                     {p.title && <div style={{ ...titleStyle, marginTop: 16 }}>{p.title}</div>}
@@ -906,11 +958,12 @@ export function EventModal({ ev, past = false, onClose, onShare }: { ev: Practic
 
     const sp = ev.speaker
     const dated = (ev.sessions || []).filter((s) => s.date)
-    const multiDates = !ev.popupDate && dated.length > 1
+    const venues = venueSessions(ev)
+    const multiDates = !ev.popupDate && dated.length > 1 && !venues.length
     const description = ev.showDescInPopup === false ? "" : ev.popupDescription || ev.description || (ev.highlights || []).join("\n")
     const dateText = popupDateText(ev)
     const roleText = sp?.roleFull || (sp?.tagline ? "" : sp?.role)
-    const showDetails = !!(dateText || ev.time || ev.location)
+    const showDetails = !!(dateText || ev.time || ev.location || venues.length)
     const targets = past ? [] : registerTargets(ev)
 
     const label: React.CSSProperties = { color: C.accent, fontSize: 16, fontWeight: 600, lineHeight: 1.4 }
@@ -998,13 +1051,21 @@ export function EventModal({ ev, past = false, onClose, onShare }: { ev: Practic
                                           {ev.time && <span>{ev.time}</span>}
                                       </div>
                                   )}
-                            {ev.location && (
-                                <div style={{ ...big, display: "flex", alignItems: "flex-start", gap: 10, marginTop: 16 }}>
-                                    <span style={{ marginTop: 2 }}>
-                                        <PinIcon size={22} />
-                                    </span>
-                                    <span>{ev.location}</span>
+                            {venues.length > 0 ? (
+                                <div style={{ display: "grid", gridTemplateColumns: mobile || venues.length === 1 ? "1fr" : "repeat(2, minmax(0, 1fr))", gap: 12, marginTop: 20 }}>
+                                    {venues.map((s, i) => (
+                                        <VenueCard key={i} s={s} mobile={mobile} />
+                                    ))}
                                 </div>
+                            ) : (
+                                ev.location && (
+                                    <div style={{ ...big, display: "flex", alignItems: "flex-start", gap: 10, marginTop: 16 }}>
+                                        <span style={{ marginTop: 2 }}>
+                                            <PinIcon size={22} />
+                                        </span>
+                                        <span>{ev.location}</span>
+                                    </div>
+                                )
                             )}
                         </div>
                     )}

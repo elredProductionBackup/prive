@@ -4,6 +4,10 @@
 //   days         → ISO dates shown on the month calendar. Use range() for runs of days.
 //   carousel     → true = also shown as a card in the "When" carousel
 //   sessions     → the date strip on the card (and popup)
+//                  label  = city (or "Teams" etc.)
+//                  venue  = where it happens. Card shows venue.short under the city; the popup
+//                           shows the full name + address. Both open venue.maps (Google Maps)
+//                           in a new tab. Build it with venue(), add it with at().
 //   audience     → one "who it's for" line under the date strip on the carousel card
 //   register     → true = one "I am Interested" button in the popup. It opens the on-site
 //                  "Request an invitation" form for this event (name, email, phone, company,
@@ -12,15 +16,34 @@
 //   teams        → dropdown items this shows under, or "all"
 //   kind "image" → shows a logo/name on the calendar and opens a poster-only popup
 //   continued    → on a module: keeps the previous module's number ("Module 1" twice)
+//   label        → on a module: replaces "Module N" (e.g. "Opening", "Bonus", "Close")
+//                  and does not count toward the module numbering
 //   **bold** and *italic* work in all text.
 
 export type Point = string | { letter?: string; label: string; text: string }
 export type ModulePart = { title?: string; text?: string[]; points?: Point[] }
 export type Module =
     | { break: string; time?: string }
-    | ({ title: string; time?: string; icon?: "chart" | "search" | "target"; plain?: boolean; continued?: boolean; outcome?: string; parts?: ModulePart[] } & ModulePart)
+    | ({
+          title: string
+          label?: string
+          time?: string
+          icon?: "chart" | "search" | "target"
+          plain?: boolean
+          continued?: boolean
+          outcome?: string
+          parts?: ModulePart[]
+      } & ModulePart)
 
-export type Session = { date: string; label?: string; text?: string }
+export type Venue = {
+    short: string // card, under the city, e.g. "The Pearl Club, Madhapur"
+    name: string // popup, first line
+    address: string // popup, second line
+    full: string // name + address (tooltips / screen readers)
+    maps: string // Google Maps link, opened on click
+}
+
+export type Session = { date: string; label?: string; text?: string; venue?: Venue }
 
 export type PracticeEvent = {
     id: string
@@ -87,23 +110,89 @@ export function range(from: string, to: string): string[] {
     return out
 }
 
+// mapsQuery: what Google Maps searches for. Defaults to name + address; set it when the
+// room name (e.g. "Tata Classroom") would confuse the search.
+export function venue(v: { short: string; name: string; address: string; mapsQuery?: string }): Venue {
+    const full = `${v.name}, ${v.address}`
+    return {
+        short: v.short,
+        name: v.name,
+        address: v.address,
+        full,
+        maps: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.mapsQuery || full)}`,
+    }
+}
+
+// One date in a multi-city run
+function at(date: string, city: string, v: Venue): Session {
+    return { date, label: city, venue: v }
+}
+
 const CLD = "https://res.cloudinary.com/dtrv7p3gg"
 const LOCATION = "Tata Classroom - Taj Lands End, Mumbai"
 const BOARD = "Founders | Promoters | Family board | Senior Leadership"
+
+/* ───────────── Venues ───────────── */
+const MUMBAI_TAJ = venue({
+    short: "Taj Lands End, Mumbai",
+    name: "Tata Classroom - Taj Lands End",
+    address: "Byramji Jeejeebhoy Road, Bandstand, Bandra West, Mumbai, Maharashtra 400050",
+    mapsQuery: "Taj Lands End, Bandra West, Mumbai 400050",
+})
+const HYD_PEARL_CLUB = venue({
+    short: "The Pearl Club, Madhapur",
+    name: "The Pearl Club",
+    address: "Mindspace Business Park, Madhapur, Hyderabad, Telangana 500081",
+})
+const BLR_MARRIOTT_UB = venue({
+    short: "Marriott Executive Apartments, UB City",
+    name: "Marriott Executive Apartments Bengaluru UB City",
+    address: "24, Vittal Mallya Road, Bengaluru, Karnataka 560001",
+})
+const DEL_PULLMAN = venue({
+    short: "Pullman New Delhi Aerocity",
+    name: "Pullman New Delhi Aerocity",
+    address: "Asset No. 2, GMR Hospitality District, Indira Gandhi International Airport, Aerocity, New Delhi, Delhi 110037",
+})
+const DEL_JW_AEROCITY = venue({
+    short: "JW Marriott New Delhi Aerocity",
+    name: "JW Marriott New Delhi Aerocity",
+    address: "Asset Area 4, Hospitality District, Near Indira Gandhi International Airport, Aerocity, New Delhi 110037",
+})
 
 const SUNDER = `https://assets-pretest.elred.io/prive/website-images/prive-expert-sunder-ramachandran.png`
 const JONATHAN = `https://assets-pretest.elred.io/prive/website-images/prive-faculty-jonathan-levav-stanford.jpg`
 const NAVIN = `https://assets-pretest.elred.io/prive/website-images/prive-expert-navin-chander.png`
 const DANNY = `https://assets-pretest.elred.io/prive/website-images/prive-faculty-danny-warshay-brown.jpg`
+const ODED = `https://assets-pretest.elred.io/prive/website-images/prive-faculty-oded-netzer-columbia.jpg`
 
 const JONATHAN_INTRO =
     "Innovation is at the core of both the survival and growth of any business. Despite its importance, incumbent firms struggle to innovate for various reasons, including mindset, culture, inadequate processes, limited resources, or lack of tools (or a combination thereof). In this seminar, I will lead a discussion on the need to innovate, where to look for market opportunities, how to set up a well-oiled innovation process in your organization, and how a simple set of tools can turn your organization into an innovation machine (all that remains is execution!)."
+
+/* Oded's content is shared by the 2026 (past) and 2027 sessions */
+const ODED_DESCRIPTION =
+    "The challenge today is not a lack of information (or analytics, dashboards, and AI outputs), but the judgment to use it well. What distinguishes leaders who consistently make smart decisions is their ability to quickly sort through signal and noise by asking essential questions, pressure-testing assumptions, and validating claims, not with statistical rigor, but from a business validity perspective. This form of leadership intelligence has become all the more important in the AI era.\n\nThis session equips leaders to engage with AI productively. It teaches Quantitative Intuition (QI), a practical framework and set of rapid-response tools for making better decisions in a data-driven world where AI is accelerating answers but not necessarily improving judgment. Participants will learn to frame issues with precision before rushing to solutions, develop intuition for numbers using pragmatic methods and apply contextual lenses to assess relevance, risk, and trust when information is incomplete."
+const ODED_TITLE = "Leadership Intelligence in an AI Era: Developing Quantitative Intuition"
+const ODED_TAKEAWAYS = [
+    "Develop competencies to integrate data-driven and AI analysis with managerial judgment to make faster, smarter decisions under uncertainty",
+    "Strengthen credibility as a leader who combines analytical rigor with intuitive judgment",
+    "Develop methods to prioritize what matters most when data is incomplete or ambiguous",
+]
+const ODED_MODULES: Module[] = [
+    { title: "Developing quantitative intuition", time: "10:30 AM - 12 PM", text: ["This session focuses on the framework and set of practical tools called Quantitative Intuition."] },
+    { break: "Coffee Break", time: "12 PM - 12:15 PM" },
+    { title: "Framing the problem", time: "12:15 PM - 1:30 PM", text: ["This session focuses on the ability to identify, analyze, and delineate problems."] },
+    { break: "Lunch Break", time: "1:30 PM - 2:15 PM" },
+    { title: "Becoming a fierce interrogator of data", time: "2:15 PM - 3:15 PM", text: ["This session focuses on the ability to build intuition and honing your business acumen."] },
+    { break: "Coffee Break", time: "3:15 PM - 3:30 PM" },
+    { title: "Summary", time: "3:30 PM - 4:15 PM", plain: true },
+]
 
 export const EVENTS: PracticeEvent[] = [
     /* ───────────── Past ───────────── */
     {
         id: "oded-netzer",
-        title: "Leadership Intelligence in an AI Era: Developing Quantitative Intuition",
+        title: ODED_TITLE,
         teams: ["Leadership & Founders", "Innovation", "Marketing Team"],
         days: range("2026-07-31", "2026-08-02"),
         calTitle: "Columbia Business School",
@@ -111,25 +200,13 @@ export const EVENTS: PracticeEvent[] = [
         location: LOCATION,
         speaker: {
             name: "Prof. Oded Netzer",
-            photo: `https://assets-pretest.elred.io/prive/website-images/prive-faculty-oded-netzer-columbia.jpg`,
-            tagline: "Leadership Intelligence in an AI Era: Developing Quantitative Intuition",
+            photo: ODED,
+            tagline: ODED_TITLE,
         },
         popupTitle: "Columbia Business School",
         popupDate: "31st July, 1st & 2nd August",
-        takeaways: [
-            "Develop competencies to integrate data-driven and AI analysis with managerial judgment to make faster, smarter decisions under uncertainty",
-            "Strengthen credibility as a leader who combines analytical rigor with intuitive judgment",
-            "Develop methods to prioritize what matters most when data is incomplete or ambiguous",
-        ],
-        modules: [
-            { title: "Developing quantitative intuition", time: "10:30 AM - 12 PM", text: ["This session focuses on the framework and set of practical tools called Quantitative Intuition."] },
-            { break: "Coffee Break", time: "12 PM - 12:15 PM" },
-            { title: "Framing the problem", time: "12:15 PM - 1:30 PM", text: ["This session focuses on the ability to identify, analyze, and delineate problems."] },
-            { break: "Lunch Break", time: "1:30 PM - 2:15 PM" },
-            { title: "Becoming a fierce interrogator of data", time: "2:15 PM - 3:15 PM", text: ["This session focuses on the ability to build intuition and honing your business acumen."] },
-            { break: "Coffee Break", time: "3:15 PM - 3:30 PM" },
-            { title: "Summary", time: "3:30 PM - 4:15 PM", plain: true },
-        ],
+        takeaways: ODED_TAKEAWAYS,
+        modules: ODED_MODULES,
     },
     {
         id: "juniper",
@@ -313,11 +390,9 @@ export const EVENTS: PracticeEvent[] = [
             },
         ],
     },
-
-    /* ───────────── Upcoming ───────────── */
     {
         id: "jonathan-levav",
-        carousel: true,
+        carousel: false,
         title: "Understanding consumer’s judgments and choices by using tools from experimental psychology and behavioural economics.",
         teams: ["Marketing Team", "Sales Team", "Innovation", "Leadership & Founders"],
         days: ["2026-11-27", "2026-11-28"],
@@ -383,6 +458,8 @@ export const EVENTS: PracticeEvent[] = [
             },
         ],
     },
+
+    /* ───────────── Upcoming ───────────── */
     {
         id: "seeing-past-the-order",
         carousel: true,
@@ -396,13 +473,12 @@ export const EVENTS: PracticeEvent[] = [
             "**Automating the Routine:** Digital Twin and Agentic AI",
         ],
         sessions: [
-            { date: "14th December", label: "Mumbai" },
-            { date: "15th December", label: "Hyderabad" },
-            { date: "16th December", label: "Bangalore" },
-            { date: "17th December", label: "Delhi" },
+            at("14th December", "Mumbai", MUMBAI_TAJ),
+            at("15th December", "Hyderabad", HYD_PEARL_CLUB),
+            at("16th December", "Bangalore", BLR_MARRIOTT_UB),
+            at("17th December", "Delhi", DEL_PULLMAN),
         ],
         audience: "For leaders and managers in supply chain, distribution, procurement, planning and sales operations at consumer product companies.",
-        hideViewDetails: true,
         media: { type: "video", src: `${CLD}/video/upload/v1794386172/WhatsApp_Video_2026-11-10_at_17.26.39_nwmrbb.mp4`, poster: NAVIN },
         speaker: {
             name: "Navin Chander",
@@ -411,6 +487,103 @@ export const EVENTS: PracticeEvent[] = [
             calRole: "Ex-Walmart, 12+ years",
             linkedin: "https://www.linkedin.com/in/nchander/",
         },
+        popupTitle: "Seeing Past the Order: Demand, Distribution and Digital Intelligence",
+        popupDescription:
+            "A 3-hour interactive workshop for manufacturers selling through distributors, dealers and direct channels and pure-play retailers.",
+        popupDate: "14th - 17th December",
+        time: "2:00 PM - 5:00 PM",
+        takeaways: [
+            "Seeing real demand, not just customer orders",
+            "Turn inventory from cost to competitive advantage",
+            "Act before the miss, not after it",
+        ],
+        modules: [
+            {
+                label: "Opening",
+                plain: true,
+                title: "Opening: Introduction of self and the topic",
+                time: "2:00 PM - 2:15 PM",
+                icon: "search",
+                text: ["What are the outcomes that matter to supply chain operations?"],
+            },
+            {
+                title: "Demand: What does demand look like before it becomes a customer order?",
+                time: "2:15 PM - 2:50 PM",
+                icon: "search",
+                points: [
+                    "What the forecast means? To sales, finance, operations, procurement etc.",
+                    "Demand horizon and signal granularity",
+                    "The planning process – S&OP to IBP",
+                ],
+            },
+            { break: "Coffee Break", time: "2:50 PM - 3:00 PM" },
+            {
+                title: "Inventory & Distribution: The bridge that absorbs variability in both demand and supply",
+                time: "3:00 PM - 3:45 PM",
+                icon: "search",
+                points: [
+                    "Leading vs Lagging inventory metrics",
+                    "Inventory segmentation",
+                    "Inventory health",
+                    "Network design choices",
+                ],
+            },
+            { break: "Coffee Break", time: "3:45 PM - 3:55 PM" },
+            {
+                title: "Digital Intelligence: Is it prediction or preparedness?",
+                time: "3:55 PM - 4:40 PM",
+                icon: "search",
+                points: [
+                    "Data readiness and Digital Twins",
+                    "Predictive, generative and agentic AI in supply chain",
+                    "Orchestrating decision-making and synchronized execution",
+                ],
+            },
+            {
+                label: "Bonus",
+                plain: true,
+                title: "Geopolitics & Reglobalization",
+                time: "4:40 PM - 4:55 PM",
+                icon: "search",
+                text: ["Reglobalization: Trade policy volatility and what it means to supply chain design"],
+            },
+            {
+                label: "Close",
+                plain: true,
+                title: "Wrap-up",
+                time: "4:55 PM - 5:00 PM",
+                icon: "search",
+            },
+        ],
+    },
+    {
+        id: "oded-netzer-2027",
+        carousel: true,
+        title: ODED_TITLE,
+        teams: ["Leadership & Founders", "Innovation", "Marketing Team"],
+        days: ["2027-01-06", "2027-01-07"],
+        calTitle: "Columbia Business School",
+        calSubtitle: "Prof. Oded Netzer",
+        descLines: 6,
+        description: ODED_DESCRIPTION,
+        popupDescription: ODED_DESCRIPTION,
+        sessions: [
+            at("6th January", "Hyderabad", HYD_PEARL_CLUB),
+            at("7th January", "Bangalore", BLR_MARRIOTT_UB),
+        ],
+        register: true,
+        media: { type: "image", src: ODED, alt: "Prof. Oded Netzer, Columbia Business School" },
+        speaker: {
+            name: "Prof. Oded Netzer",
+            photo: ODED,
+            role: "Columbia Business School",
+            tagline: ODED_TITLE,
+        },
+        popupTitle: "Columbia Business School",
+        popupDate: "6th & 7th January",
+        time: "10:30 AM - 4:15 PM",
+        takeaways: ODED_TAKEAWAYS,
+        modules: ODED_MODULES,
     },
     {
         id: "danny-warshay",
@@ -425,10 +598,9 @@ export const EVENTS: PracticeEvent[] = [
         popupDescription:
             "Danny Warshay is a Professor and Executive Director of the Nelson Center for Entrepreneurship at Brown University. He leads creative and thought-provoking workshops on entrepreneurship around the world. He began his entrepreneurial pursuits while an undergraduate at Brown as a member of the startup leadership team of Clearview Software, which was acquired by Apple. Since then, he has co-founded and sold companies in fields ranging from software and advanced materials to consumer products and media. His course at Brown, The Entrepreneurial Process, has been recognized as the highest-rated course on campus.\n\nBased on this course, Danny has written the award-winning book SEE SOLVE SCALE: How Anyone Can Turn an Unsolved Problem into a Breakthrough Success. Danny received an A.B. in History, magna cum laude, from Brown University and an M.B.A. from Harvard Business School, and he is a Fellow of the Royal Society of Arts. In addition to spending time with his wife and three children, Danny loves the mental and physical challenges and rewards of vinyasa yoga. He is also an avid (and tortured) Cleveland sports fan. Learn more about Danny Warshay on his website: DannyWarshay.com.\n\nI invite all of my workshop participants to join the LinkedIn Warshay Innovation Network. The private advising would be on the need, case by case time commitments.",
         sessions: [
-            { date: "8th January", label: "Teams" },
-            { date: "9th January", label: BOARD },
+            at("8th January", "Mumbai", MUMBAI_TAJ),
+            at("9th January", "Delhi", DEL_JW_AEROCITY),
         ],
-        location: LOCATION,
         register: true,
         media: { type: "video", src: `${CLD}/video/upload/v1794488595/danny_india_reel_lppo9j.mp4`, poster: DANNY },
         speaker: {
@@ -439,5 +611,6 @@ export const EVENTS: PracticeEvent[] = [
             tagline: "Turn unsolved problems into entrepreneurial successes",
         },
         popupTitle: "Brown University",
+        popupDate: "8th & 9th January",
     },
 ]

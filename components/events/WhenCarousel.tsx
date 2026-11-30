@@ -20,8 +20,15 @@ function Media({ ev, isMobile }: { ev: PracticeEvent; isMobile: boolean }) {
     const m = ev.media
     const box: React.CSSProperties = { position: "relative", width: "100%", aspectRatio: isMobile ? "1.6 / 1" : "1.54 / 1", borderRadius: isMobile ? 10 : 12, overflow: "hidden", background: C.loading }
     const cover: React.CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" }
-    if (!m) return <div style={box} />
-    if (m.type === "image") return <div style={box}><FadeImg src={cldImage(m.src, 1000)} alt={ev.speaker?.name} style={cover} /></div>
+    // Photos are usually portraits: keep the face in frame when cropped to the wide box
+    const photo: React.CSSProperties = { ...cover, objectPosition: "50% 22%" }
+    if (!m)
+        return ev.speaker?.photo ? (
+            <div style={box}><FadeImg src={cldImage(ev.speaker.photo, 1000)} alt={ev.speaker.name} style={photo} /></div>
+        ) : (
+            <div style={box} />
+        )
+    if (m.type === "image") return <div style={box}><FadeImg src={cldImage(m.src, 1000)} alt={m.alt || ev.speaker?.name} style={photo} /></div>
 
     const src = useOriginal ? m.src : cldVideo(m.src)
     const poster = cldImage(m.poster || "", 1000)
@@ -115,6 +122,25 @@ function SessionStrip({ ev, isMobile }: { ev: PracticeEvent; isMobile: boolean }
             <div style={{ fontSize: isMobile ? 14.5 : 18, fontWeight: 500 }}>{s.date}</div>
             {s.label && <RoleLine text={s.label} sepColor={C.maroon} style={{ fontFamily: F.serif, fontWeight: 700, fontSize: isMobile ? 16 : 21, color: C.label, marginTop: isMobile ? 4 : 6, lineHeight: 1.4 }} />}
             {s.text && <p style={{ margin: "6px auto 0", maxWidth: 500, fontSize: isMobile ? 11.5 : 12.5, fontWeight: 600, lineHeight: 1.5 }}>{s.text}</p>}
+            {s.venue && (
+                <div style={{ margin: "6px auto 0", maxWidth: 230, fontSize: isMobile ? 11.5 : 12.5, fontWeight: 600, lineHeight: 1.5 }}>
+                    <a
+                        href={s.venue.maps}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`${s.venue.full} (opens Google Maps)`}
+                        aria-label={`${s.venue.full}. Opens Google Maps in a new tab`}
+                        onPointerDownCapture={(e) => e.stopPropagation()}
+                        style={{ color: "inherit", textDecoration: "none" }}
+                    >
+                        {/* inline icon: stays glued to the first word and centres with the text */}
+                        <span aria-hidden style={{ display: "inline-block", verticalAlign: "-0.2em", marginRight: 4 }}>
+                            <PinIcon color={C.maroon} size={isMobile ? 13 : 14} />
+                        </span>
+                        {s.venue.short}
+                    </a>
+                </div>
+            )}
         </div>
     )
 
