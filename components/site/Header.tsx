@@ -66,10 +66,13 @@ export default function Header() {
             raf = 0
             const dark = document.querySelector<HTMLElement>(DARK_TOP)
             const h = headerRef.current?.offsetHeight || 80
-            // These sections all start at the top of the page (the homepage hero is sticky,
-            // so its on-screen position never moves; its height is what counts)
-            const limit = dark ? dark.offsetHeight - h : 8
-            setScrolled(window.scrollY > Math.max(8, limit))
+            if (!dark) return setScrolled(window.scrollY > 8)
+            // Go solid as soon as the light content reaches the bottom of the header. Measure
+            // the content's top edge on screen, not the dark section's height: on the homepage
+            // the content starts higher (the --peek in globals.css) and slides over the sticky hero.
+            const next = dark.nextElementSibling as HTMLElement | null
+            const edge = next ? next.getBoundingClientRect().top : dark.getBoundingClientRect().bottom
+            setScrolled(edge <= h)
         }
         const onScroll = () => {
             if (!raf) raf = requestAnimationFrame(check)
