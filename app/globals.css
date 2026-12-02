@@ -199,10 +199,10 @@ html { scroll-padding-top: 84px; }
 }
 
 /* ───────────── Page content (slides over the hero) ───────────── */
-/* Peek: the top of the page (the "Why" heading) shows at the bottom of the hero on first
-   load, so it's clear there is more below. It's the intro's top padding plus room for the
-   heading; lower the second clamp to show less. */
-:root { --peek: calc(clamp(56px, 8vw, 104px) + clamp(62px, 5vw, 72px)); }
+/* Peek: the top of the page shows at the bottom of the hero on first load, so it's clear
+   there is more below. Phones: the bottom ~42% of the screen ("Why" + the first paragraph),
+   but always leaving at least 340px of hero so the headline is never covered. */
+:root { --peek: min(42svh, calc(100svh - 340px)); }
 /* Desktop and tablet: just a thin strip of the page */
 @media (min-width: 641px) { :root { --peek: clamp(64px, 9svh, 96px); } }
 .page {
