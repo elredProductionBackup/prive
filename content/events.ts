@@ -479,6 +479,7 @@ export const EVENTS: PracticeEvent[] = [
             at("17th December", "Delhi", DEL_PULLMAN),
         ],
         audience: "For leaders and managers in supply chain, distribution, procurement, planning and sales operations at consumer product companies.",
+        register: true,
         media: { type: "video", src: `${CLD}/video/upload/v1794386172/WhatsApp_Video_2026-11-10_at_17.26.39_nwmrbb.mp4`, poster: NAVIN },
         speaker: {
             name: "Navin Chander",
