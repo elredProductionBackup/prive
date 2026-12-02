@@ -32,7 +32,7 @@ export const COPY = {
 export const SPEAKERS: Person[] = [
     { kind: "photo", name: "Oded Netzer", subtitle: "Columbia Business School", month: "JULY 2026", upcoming: false, image: `https://assets-pretest.elred.io/prive/website-images/prive-faculty-oded-netzer-columbia.jpg` },
     { kind: "photo", name: "Niro Sivanathan", subtitle: "London Business School", month: "SEPTEMBER 2026", upcoming: false, image: `https://assets-pretest.elred.io/prive/website-images/prive-faculty-niro-sivanathan-lbs.png` },
-    { kind: "photo", name: "Jonathan Levav", subtitle: "Stanford Business School", month: "NOVEMBER 2026", upcoming: true, image: `https://assets-pretest.elred.io/prive/website-images/prive-faculty-jonathan-levav-stanford.jpg` },
+    { kind: "photo", name: "Jonathan Levav", subtitle: "Stanford Business School", month: "NOVEMBER 2026", upcoming: false, image: `https://assets-pretest.elred.io/prive/website-images/prive-faculty-jonathan-levav-stanford.jpg` },
     { kind: "photo", name: "Danny Warshay", subtitle: "Brown University", month: "JANUARY 2027", upcoming: true, image: `https://assets-pretest.elred.io/prive/website-images/prive-faculty-danny-warshay-brown.jpg` },
     { kind: "logo", name: "Speaker TBA", subtitle: "Georgetown University", month: "MARCH 2027", upcoming: true, image: `https://assets-pretest.elred.io/prive/website-images/prive-logo-georgetown-university.png` },
     { kind: "logo", name: "Speaker TBA", subtitle: "University of Virginia", month: "APRIL 2027", upcoming: true, image: `https://assets-pretest.elred.io/prive/website-images/prive-logo-university-of-virginia.png` },
@@ -42,7 +42,7 @@ export const SPEAKERS: Person[] = [
 ]
 
 export const LEADERS: Person[] = [
-    { kind: "photo", name: "Sunder Ramachandran", subtitle: "Author | Executive Educator", month: "NOVEMBER 2026", upcoming: true, image: `https://assets-pretest.elred.io/prive/website-images/prive-expert-sunder-ramachandran.png` },
+    { kind: "photo", name: "Sunder Ramachandran", subtitle: "Author | Executive Educator", month: "NOVEMBER 2026", upcoming: false, image: `https://assets-pretest.elred.io/prive/website-images/prive-expert-sunder-ramachandran.png` },
     // { kind: "photo", name: "Jitendra Kachhawa", subtitle: "18+ years McKinsey Supply chain expert", month: "NOVEMBER 2026", upcoming: true, image: `${CDN}/v1792401857/7d1485710daa3a1d634c05577c71b776c97e3e49_ueh50q.png` },
     { kind: "photo", name: "Navin Chander", subtitle: "12+ years of experience at Walmart", month: "DECEMBER 2026", upcoming: true, image: `https://assets-pretest.elred.io/prive/website-images/prive-expert-navin-chander.png` },
 ]

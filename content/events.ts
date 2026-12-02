@@ -169,7 +169,8 @@ const ODED = `https://assets-pretest.elred.io/prive/website-images/prive-faculty
 const JONATHAN_INTRO =
     "Innovation is at the core of both the survival and growth of any business. Despite its importance, incumbent firms struggle to innovate for various reasons, including mindset, culture, inadequate processes, limited resources, or lack of tools (or a combination thereof). In this seminar, I will lead a discussion on the need to innovate, where to look for market opportunities, how to set up a well-oiled innovation process in your organization, and how a simple set of tools can turn your organization into an innovation machine (all that remains is execution!)."
 
-/* Oded's content is shared by the 2026 (past) and 2027 sessions */
+/* Oded's title, description and takeaways are shared by the 2026 (past) and 2027 sessions.
+   ODED_MODULES is the 2026 schedule; the 2027 schedule is ODED_2027_MODULES below. */
 const ODED_DESCRIPTION =
     "The challenge today is not a lack of information (or analytics, dashboards, and AI outputs), but the judgment to use it well. What distinguishes leaders who consistently make smart decisions is their ability to quickly sort through signal and noise by asking essential questions, pressure-testing assumptions, and validating claims, not with statistical rigor, but from a business validity perspective. This form of leadership intelligence has become all the more important in the AI era.\n\nThis session equips leaders to engage with AI productively. It teaches Quantitative Intuition (QI), a practical framework and set of rapid-response tools for making better decisions in a data-driven world where AI is accelerating answers but not necessarily improving judgment. Participants will learn to frame issues with precision before rushing to solutions, develop intuition for numbers using pragmatic methods and apply contextual lenses to assess relevance, risk, and trust when information is incomplete."
 const ODED_TITLE = "Leadership Intelligence in an AI Era: Developing Quantitative Intuition"
@@ -186,6 +187,33 @@ const ODED_MODULES: Module[] = [
     { title: "Becoming a fierce interrogator of data", time: "2:15 PM - 3:15 PM", text: ["This session focuses on the ability to build intuition and honing your business acumen."] },
     { break: "Coffee Break", time: "3:15 PM - 3:30 PM" },
     { title: "Summary", time: "3:30 PM - 4:15 PM", plain: true },
+]
+
+/* January 2027 sessions (Hyderabad & Bangalore): new timings, Summary folded into Module 3 */
+const ODED_2027_POPUP_DESCRIPTION =
+    "Your team has never had more data. Your decisions have never been harder to defend. Netzer’s work sits in that gap — how strong operators build intuition that holds when the dashboards disagree with each other, and how they know which number to ignore."
+const ODED_2027_MODULES: Module[] = [
+    {
+        title: "Developing quantitative intuition",
+        time: "9:00 AM - 10:30 AM",
+        icon: "search",
+        text: ["This session focuses on the framework and set of practical tools called Quantitative Intuition."],
+    },
+    { break: "Coffee Break", time: "10:30 AM - 10:45 AM" },
+    {
+        title: "Framing the problem",
+        time: "10:45 AM - 12:00 PM",
+        icon: "search",
+        text: ["This session focuses on the ability to identify, analyze, and delineate problems."],
+    },
+    { break: "Lunch Break", time: "12:00 PM - 1:00 PM" },
+    {
+        title: "Becoming a fierce interrogator of data",
+        time: "1:00 PM - 2:00 PM",
+        icon: "search",
+        text: ["This session focuses on the ability to build intuition and honing your business acumen."],
+        parts: [{ title: "Summary" }],
+    },
 ]
 
 export const EVENTS: PracticeEvent[] = [
@@ -567,7 +595,7 @@ export const EVENTS: PracticeEvent[] = [
         calSubtitle: "Prof. Oded Netzer",
         descLines: 6,
         description: ODED_DESCRIPTION,
-        popupDescription: ODED_DESCRIPTION,
+        popupDescription: ODED_2027_POPUP_DESCRIPTION,
         sessions: [
             at("6th January", "Hyderabad", HYD_PEARL_CLUB),
             at("7th January", "Bangalore", BLR_MARRIOTT_UB),
@@ -582,9 +610,9 @@ export const EVENTS: PracticeEvent[] = [
         },
         popupTitle: "Columbia Business School",
         popupDate: "6th & 7th January",
-        time: "10:30 AM - 4:15 PM",
+        time: "9:00 AM - 2:00 PM",
         takeaways: ODED_TAKEAWAYS,
-        modules: ODED_MODULES,
+        modules: ODED_2027_MODULES,
     },
     {
         id: "danny-warshay",
