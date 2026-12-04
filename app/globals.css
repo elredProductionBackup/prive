@@ -483,6 +483,9 @@ html { scroll-padding-top: 84px; }
 
 /* ───────────── Mobile ───────────── */
 @media (max-width: 640px) {
+    .hero-media img{
+        height: 70%;
+    }
     .site-header {
         grid-template-columns: 1fr auto;
         grid-template-areas: "cal cal" "logo burger";
