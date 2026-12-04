@@ -41,7 +41,7 @@ export const SPEAKERS: SpeakerCard[] = [
     { people: [{ name: "C K Venkataraman", photo: `${CDN}/v1794912659/C_K_Venkataraman_f3wq3c.png` }], title: "Former Managing Director, Titan" },
     { people: [{ name: "Shiv Shivakumar", photo: `${CDN}/v1794912658/Shiv_Shivakumar_kcbqt9.png` }], title: "Former Chairperson & CEO, PepsiCo India" },
     { people: [{ name: "Navin Chander", photo: `${ASSETS}/prive-expert-navin-chander.png` }], title: "12+ years of experience at Walmart" },
-    { people: [{ name: "Dr. Anil Lamba", photo: `${CDN}/v1793594604/anil-lamba_cw24fk.png` }], title: "Financial Literacy Activist | Bestselling Author" },
+    { people: [{ name: "Dr. Anil Lamba", photo: `${CDN}/v1794912660/anil-lamba-new_uk9buy.png` }], title: "Financial Literacy Activist | Bestselling Author" },
 
     {
         people: [
