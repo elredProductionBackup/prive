@@ -38,6 +38,7 @@ export type InvitationRequest = {
     heading: string // speaker or event name, shown as the form title
     subheading?: string // programme / school
     details?: string // date and venue line
+    cities?: string[] // from cityChoices(); 2+ shows the "City" dropdown
 }
 export const INVITATION_EVENT = "prive:invitation"
 

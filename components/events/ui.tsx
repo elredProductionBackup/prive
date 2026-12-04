@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { AnimatePresence, motion } from "framer-motion"
 import type { Module, Point, PracticeEvent, Session } from "@/content/events"
+import { cityChoices } from "@/content/events"
 import { openInvitation, useScrollLock } from "@/lib/site"
 
 /* ───────────── Tokens ───────────── */
@@ -63,7 +64,7 @@ export function requestInvitation(ev: PracticeEvent) {
     const subheading = strip(ev.popupTitle || ev.title)
     const cities = Array.from(new Set(venueSessions(ev).map((s) => s.label).filter(Boolean))).join(", ")
     const details = [popupDateText(ev), ev.location || cities].filter(Boolean).join(" · ")
-    openInvitation({ eventId: ev.id, heading, subheading: subheading === heading ? "" : subheading, details })
+    openInvitation({ eventId: ev.id, heading, subheading: subheading === heading ? "" : subheading, details, cities: cityChoices(ev) })
 }
 
 export const ALL = "all"
@@ -1223,4 +1224,4 @@ export function PosterModal({ ev, past = false, onClose, onShare }: { ev: Practi
             </motion.div>
         </Overlay>
     )
-}
+}

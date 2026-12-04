@@ -4,7 +4,8 @@
  * "I am Interested" / "Request an invitation" (every request):
  *   • adds a row to the "All requests" tab
  *   • adds the same row to a tab named after the event they chose (created automatically)
- *   • keeps a "Summary" tab with the number of requests per event
+ *   • keeps a "Summary" tab with the number of requests per event, and per event + city
+ *   • "City" = the city they picked (events in 2+ cities: Navin, Oded, Danny…), blank otherwise
  *
  * "Apply for Membership" (website sends form: "membership"):
  *   • adds a row to the "Apply for Membership" tab only, with its own columns
@@ -55,6 +56,7 @@ const COLUMNS = [
   ["referrer", "Referrer"],
   ["page", "Page"],
   ["eventId", "Event ID"],
+  ["city", "City"], // added Dec 2026: an existing tab gets this header with its next request
 ]
 const HEADERS = COLUMNS.map((c) => c[1])
 
@@ -143,6 +145,7 @@ function testRow() {
         secret: SECRET, submittedAt: new Date().toISOString(), eventId: "test-event",
         event: "TEST — delete me", dates: "1st January", name: "Test Person",
         email: "test@example.com", phone: "+91 98765 43210", company: "Test Co", notes: "Testing",
+        city: "Mumbai",
       }),
     },
   })
@@ -175,6 +178,9 @@ function tab(ss, name, headers) {
     sh.setFrozenRows(1)
     sh.getRange("A:A").setNumberFormat("dd mmm yyyy, hh:mm")
     sh.setColumnWidths(1, 8, 170)
+  } else if (sh.getLastColumn() < headers.length) {
+    // Tab made before new columns were added at the end: write the full header row again
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold").setBackground("#F3EEE7")
   }
   return sh
 }
@@ -186,13 +192,23 @@ function eventTabName(data) {
 }
 
 function ensureSummary(ss) {
-  if (ss.getSheetByName(SUMMARY_TAB)) return
-  const sh = ss.insertSheet(SUMMARY_TAB, 0)
-  sh.getRange("A1").setFormula(
-    "=QUERY('" + ALL_TAB + "'!A:B,\"select B, count(A) where A is not null group by B order by count(A) desc label B 'Event', count(A) 'Requests'\",1)"
-  )
-  sh.getRange("1:1").setFontWeight("bold")
-  sh.setColumnWidth(1, 360)
+  let sh = ss.getSheetByName(SUMMARY_TAB)
+  if (!sh) {
+    sh = ss.insertSheet(SUMMARY_TAB, 0)
+    sh.getRange("A1").setFormula(
+      "=QUERY('" + ALL_TAB + "'!A:B,\"select B, count(A) where A is not null group by B order by count(A) desc label B 'Event', count(A) 'Requests'\",1)"
+    )
+    sh.getRange("1:1").setFontWeight("bold")
+    sh.setColumnWidth(1, 360)
+  }
+  // Requests per event and city (column T = City). Added once, also to an existing Summary.
+  if (!sh.getRange("E1").getFormula()) {
+    sh.getRange("E1").setFormula(
+      "=QUERY('" + ALL_TAB + "'!A:T,\"select B, T, count(A) where A is not null and T is not null group by B, T order by B, T label B 'Event', T 'City', count(A) 'Requests'\",1)"
+    )
+    sh.setColumnWidth(5, 360)
+    sh.setColumnWidth(6, 140)
+  }
 }
 
 function reply(obj) {

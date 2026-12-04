@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { EVENTS } from "@/content/events"
+import { EVENTS, cityChoices } from "@/content/events"
 
 // Receives "I am Interested" / "Request an invitation" submissions from
 // components/site/InvitationModal.tsx and saves each one to the Google Sheet through the
@@ -60,6 +60,13 @@ export async function POST(req: Request) {
 
     const ev = EVENTS.find((e) => e.id === eventId)
     if (!ev) return fail("This event is no longer open for requests. Please refresh the page.", 400)
+
+    // City: required when the event runs in 2+ cities, and must be one of them
+    const choices = cityChoices(ev)
+    const picked = str(body.city, 80)
+    const city = choices.length === 1 ? choices[0] : choices.find((c) => c === picked) || ""
+    if (choices.length > 1 && !city) return fail("Please choose the city you’d like to attend.", 400)
+
     const dates = (ev.popupDate || (ev.sessions || []).map((s) => s.date).join(", ")).trim()
     const eventName = [ev.speaker?.name, (ev.popupTitle || ev.title).replace(/\*+$/, "")].filter(Boolean).join(" — ")
 
@@ -78,6 +85,7 @@ export async function POST(req: Request) {
         name,
         email,
         phone,
+        city,
         company,
         notes,
         page,

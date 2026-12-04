@@ -13,16 +13,17 @@ import { captureAttribution, readAttribution } from "@/lib/attribution"
 // On success it pushes `invitation_request_submitted` to the GTM dataLayer, which is
 // how Tag Manager / Meta count each request.
 
-type Fields = { name: string; email: string; phone: string; company: string; notes: string; website: string }
+type Fields = { name: string; email: string; phone: string; city: string; company: string; notes: string; website: string }
 type Errors = Partial<Record<keyof Fields, string>>
-const EMPTY: Fields = { name: "", email: "", phone: "", company: "", notes: "", website: "" }
+const EMPTY: Fields = { name: "", email: "", phone: "", city: "", company: "", notes: "", website: "" }
 
-function validate(f: Fields): Errors {
+function validate(f: Fields, askCity: boolean): Errors {
     const e: Errors = {}
     if (f.name.trim().length < 2) e.name = "Please enter your full name."
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) e.email = "Please enter a valid email address."
     const digits = f.phone.replace(/\D/g, "")
     if (!/^[+\d()\-.\s]+$/.test(f.phone.trim()) || digits.length < 8 || digits.length > 15) e.phone = "Please enter a valid phone number, with country code if outside India."
+    if (askCity && !f.city) e.city = "Please choose the city you’d like to attend."
     // Any text is accepted (a link, a company name, anything): it only can't be left empty
     if (!f.company.trim()) e.company = "Please enter your company website or LinkedIn link."
     return e
@@ -51,6 +52,9 @@ function Field({ id, label, error, opt, children }: { id: string; label: string;
 
 const FORM_CSS = `
 .inv-input{display:block;width:100%;box-sizing:border-box;height:50px;padding:0 14px;border:1px solid ${C.line};border-radius:10px;background:#fff;color:${C.text};font:inherit;font-size:16px;transition:border-color .15s,box-shadow .15s;appearance:none;-webkit-appearance:none}
+select.inv-input{padding-right:40px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%236B6560' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+select.inv-input:invalid{color:#A8A29C}
+select.inv-input option{color:${C.text}}
 textarea.inv-input{height:auto;min-height:104px;padding:12px 14px;line-height:1.45;resize:vertical}
 .inv-input::placeholder{color:#A8A29C}
 .inv-input:focus{outline:none;border-color:${C.accent};box-shadow:0 0 0 3px rgba(186,138,62,.18)}
@@ -63,7 +67,10 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
     const vw = useViewportWidth()
     const mobile = vw < 640
     const pad = mobile ? 20 : 36
-    const [f, setF] = useState<Fields>(EMPTY)
+    // Events in 2+ cities (Navin, Oded 2027, Danny…) ask which one; a single city is filled in for them
+    const cities = req.cities || []
+    const askCity = cities.length > 1
+    const [f, setF] = useState<Fields>(() => ({ ...EMPTY, city: cities.length === 1 ? cities[0] : "" }))
     const [errors, setErrors] = useState<Errors>({})
     const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle")
     const [serverError, setServerError] = useState("")
@@ -87,7 +94,7 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
         }
     }, [onClose])
 
-    const set = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const set = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const v = e.target.value
         setF((p) => ({ ...p, [k]: v }))
         if (errors[k]) setErrors((p) => ({ ...p, [k]: undefined }))
@@ -96,7 +103,7 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
     const submit = async (e: React.FormEvent) => {
         e.preventDefault()
         if (status === "sending") return
-        const errs = validate(f)
+        const errs = validate(f, askCity)
         setErrors(errs)
         if (Object.keys(errs).length) {
             const first = Object.keys(errs)[0]
@@ -114,6 +121,7 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                     name: f.name.trim(),
                     email: f.email.trim(),
                     phone: f.phone.trim(),
+                    city: f.city,
                     company: f.company.trim(),
                     notes: f.notes.trim(),
                     website: f.website, // spam trap, left empty by people
@@ -205,6 +213,20 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                                 <Field id="inv-phone" label="Phone number" error={errors.phone}>
                                     <input id="inv-phone" className="inv-input" type="tel" inputMode="tel" autoComplete="tel" maxLength={25} placeholder="+91 98765 43210" value={f.phone} onChange={set("phone")} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? "inv-phone-error" : undefined} />
                                 </Field>
+                                {askCity && (
+                                    <Field id="inv-city" label="Which city would you like to attend?" error={errors.city}>
+                                        <select id="inv-city" className="inv-input" required value={f.city} onChange={set("city")} aria-invalid={!!errors.city} aria-describedby={errors.city ? "inv-city-error" : undefined}>
+                                            <option value="" disabled>
+                                                Choose a city
+                                            </option>
+                                            {cities.map((c) => (
+                                                <option key={c} value={c}>
+                                                    {c}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </Field>
+                                )}
                                 {/* Plain text on purpose: any website or LinkedIn link is accepted as typed, no format check.
                                     Still sent as "company" (not "website", which is the spam trap below) so the sheet needs no change. */}
                                 <Field id="inv-company" label="Company website or LinkedIn" error={errors.company}>

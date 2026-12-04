@@ -128,6 +128,14 @@ function at(date: string, city: string, v: Venue): Session {
     return { date, label: city, venue: v }
 }
 
+// Cities a person can pick in the "I am Interested" form: one per city in the event's
+// at() sessions (Navin, Oded 2027, Danny…). When there are 2 or more, the form asks
+// "Which city would you like to attend?"; with exactly 1 it is filled in automatically.
+// Events without at() sessions (Teams / board days) return [] and the form shows no city field.
+export function cityChoices(ev: PracticeEvent): string[] {
+    return Array.from(new Set((ev.sessions || []).filter((s) => s.venue && s.label).map((s) => s.label!)))
+}
+
 const CLD = "https://res.cloudinary.com/dtrv7p3gg"
 const LOCATION = "Tata Classroom - Taj Lands End, Mumbai"
 const BOARD = "Founders | Promoters | Family board | Senior Leadership"
