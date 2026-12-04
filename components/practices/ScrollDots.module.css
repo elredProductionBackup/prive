@@ -1,0 +1,18 @@
+.dots { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #d8d3cf;
+    cursor: pointer;
+    transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+    /* bigger tap area without changing the look */
+    position: relative;
+}
+.dot::after { content: ""; position: absolute; inset: -8px -4px; }
+.active { width: 22px; background: #7b5e3b; }
+.dot:focus-visible { outline: 2px solid #7b5e3b; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .dot { transition: none; } }

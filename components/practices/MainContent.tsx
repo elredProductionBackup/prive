@@ -1,6 +1,8 @@
 import { CITIES, COPY, FEATURES, SPEAKERS, TIERS, type Speaker, type SpeakerCard, type TierIcon } from "@/content/practices"
 import { cld } from "@/lib/cld"
 import { rich } from "@/lib/rich"
+import ScrollDots from "./ScrollDots"
+import SwipeHint from "./SwipeHint"
 import s from "./MainContent.module.css"
 
 // Server component: sizes respond to the box width with CSS container queries,
@@ -47,6 +49,21 @@ function Card({ c }: { c: SpeakerCard }) {
         </figure>
     )
 }
+
+// Phones show the speakers 4 to a slide (2 x 2). A shared card counts as two places.
+const SLIDES: SpeakerCard[][] = SPEAKERS.reduce<{ slides: SpeakerCard[][]; used: number }>(
+    (acc, c) => {
+        const size = c.people.length > 1 ? 2 : 1
+        if (!acc.slides.length || acc.used + size > 4) {
+            acc.slides.push([])
+            acc.used = 0
+        }
+        acc.slides[acc.slides.length - 1].push(c)
+        acc.used += size
+        return acc
+    },
+    { slides: [], used: 0 },
+).slides
 
 function TierGlyph({ icon }: { icon: TierIcon }) {
     const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const }
@@ -117,11 +134,17 @@ export default function MainContent() {
                 <p className={s.growthSub}>{COPY.growthSub}</p>
             </div>
 
-            <div className={s.grid}>
-                {SPEAKERS.map((c) => (
-                    <Card key={c.people.map((p) => p.name).join("+")} c={c} />
+            {/* One grid on tablet/desktop; on phones each group of 4 becomes a swipeable slide */}
+            <div id="speakers-track" className={s.grid}>
+                {SLIDES.map((slide, i) => (
+                    <div key={i} className={s.slide}>
+                        {slide.map((c) => (
+                            <Card key={c.people.map((p) => p.name).join("+")} c={c} />
+                        ))}
+                    </div>
                 ))}
             </div>
+            <ScrollDots target="speakers-track" count={SLIDES.length} className={s.speakerDots} label="speakers slide" />
 
             <ul className={s.cities} aria-label="Cities">
                 {CITIES.map((c) => (
@@ -170,7 +193,7 @@ export default function MainContent() {
                     </tbody>
                 </table>
 
-                <div className={s.plans} role="list" aria-label="Membership plans">
+                <div id="plans-track" className={s.plans} role="list" aria-label="Membership plans">
                     {TIERS.map((t, ti) => (
                         <div key={t.label} className={s.plan} role="listitem">
                             <div className={s.planHead}>
@@ -197,12 +220,12 @@ export default function MainContent() {
                         </div>
                     ))}
                 </div>
-                <p className={s.swipe} aria-hidden>
+                <SwipeHint target="plans-track" className={s.swipe} doneClassName={s.swipeDone}>
                     Swipe to compare plans
                     <svg width="16" height="10" viewBox="0 0 16 10">
                         <path d="M1 5h13M10 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                </p>
+                </SwipeHint>
             </div>
         </div>
     )
