@@ -4,8 +4,8 @@
 export const HERO = {
     image: "https://assets-pretest.elred.io/prive/website-images/prive-hero-climbers-roped-together.png",
     alt: "Four climbers roped together on a snowy ridge at sunrise, high above a sea of clouds",
-    title: "No One Climbs Alone", // Mencken Std, shown in capitals
-    sub: "every summit is reached as a team", // Mencken Std Head, italic
+    title: "Your Business Could Be More", // Mencken Std
+    sub: "", // optional line under the title (Mencken Std Head, italic). Leave "" for none
 }
 
 export const LOGO = { src: "/images/prive-logo.svg", width: 160, height: 55, alt: "Privé" }
@@ -26,9 +26,10 @@ export const NAV: NavItem[] = [
 
 
 export const MEMBERSHIP_NOTE =
-    "Most events will be held in Mumbai | Membership will be valid for 12 months. For example, if you join in November 2026, your membership will remain valid until the end of October 2027."
+    "Membership will be valid for 12 months. For example, if you join in December 2026, your membership will remain valid until the end of November 2027."
 
-// "Coming in 2027" box, shown under the membership note
+// "Coming in 2027" box + Huddle box (components/home/Coming.tsx). Not on the homepage in the
+// current design; add <Coming /> back in app/page.tsx to show them again.
 export const COMING = {
     title: "Coming in 2027",
     image: "https://assets-pretest.elred.io/prive/website-images/prive-coming-2027-members-session.png",
@@ -67,11 +68,12 @@ export const NOT_LIST = [
     },
 ]
 
+// Not shown in the current design (add it back in app/page.tsx if needed)
 export const NOT_NOTE =
     "Most events will be held in Mumbai | Membership will be valid for 12 months. For example, if you join in October 2026, your membership will remain valid until the end of September 2027."
 
 export const AFFILIATION_NOTE =
-    "*Institution names indicate the faculty member's affiliation only. This event is independently organized and is not affiliated with, endorsed by, or sponsored by the named institutions."
+    "*Institution names indicate faculty affiliations only. Privé events are independently organised and are not affiliated with, endorsed by or sponsored by the institutions named"
 
 /* ---------- Popups ----------
    Blocks: { p } paragraph, { list } bullet list, { gap } extra space.
@@ -172,6 +174,7 @@ export const FOOTER = {
     colA: [
         { label: "Home", action: "top" },
         { label: "About", href: "/about" },
+        { label: "Apply", href: "/apply-for-membership" },
         { label: "FAQ", action: "modal:faq" },
     ] as NavItem[],
     colB: [
@@ -185,6 +188,8 @@ export const FOOTER = {
         { label: "Facebook", href: "https://www.facebook.com/profile.php?id=61595293018007" },
         { label: "Email", href: "mailto:info@theprive.network?subject=I%20have%20a%20Question" },
     ] as NavItem[],
+    // Which of the social links above show in the footer (the Contact page shows all of them)
+    footerSocial: ["Email", "LinkedIn"],
     office: "16, Yashodham Center, Film City Road, Goregaon (E), Mumbai 400063, Maharashtra, India",
     network: "Network is one amongst many networks trademarked and operated by",
     company: { label: "Rextone Digital", href: "https://www.rextonedigital.com/" },

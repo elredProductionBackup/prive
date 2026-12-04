@@ -1,61 +1,109 @@
-// "What" section on the homepage. **bold** works in the copy.
+// Homepage intro: Why / What copy, the speaker grid, cities and the membership comparison table.
+// **bold** works in the copy. Change text here; no layout code needed.
 
+const ASSETS = "https://assets-pretest.elred.io/prive/website-images"
 const CDN = "https://res.cloudinary.com/dtrv7p3gg/image/upload"
 
-export type Person = {
-    kind: "photo" | "logo" // logo = white university card with "Speaker TBA"
-    name: string
-    subtitle: string
-    month: string // the stamp
-    upcoming: boolean // maroon stamp when true, grey when past
-    image: string
-    sessions?: number // more than one visit: shows a "3 sessions" tag on the photo
-}
-
 export const COPY = {
-    // "Why" section, top of the homepage. A line break inside a paragraph is "\n".
+    whyTitle: "Why join Privé?",
     why: [
-        "Great enterprises are not built by exceptional individuals alone, but by teams that continuously learn, challenge themselves and grow together.",
-        "The world’s best athletes have coaches. They practise relentlessly, even when they are already among the very best.",
+        "You have ambitions for your business. Achieving them takes a team that can spot opportunities, win customers and turn plans into results.",
+        "Privé brings owners, leaders and teams together to answer one question: **How can we unlock the next stage of growth for your business**?",
     ],
-    // "What" section, straight after Why
+    whatTitle: "What do we do?",
     what: [
-        "Privé is an enterprise network designed to help **good teams become great ones**, bringing owners, leaders and teams together with the world’s best coaches.",
+        "Privé is an enterprise network built to help businesses grow. Through Practices led by leading professors, practitioners and business leaders, your team works on real growth challenges and brings better thinking back to the business.",
     ],
-    signatureTitle: "12 Signature Practices a Year",
-    signatureText: "One every month, led by some of the world’s foremost professors, thinkers, practitioners and operators.",
-    beyondTitle: "And beyond the Signature Practices",
-    beyondText: "Your enterprise also gets access to 24 additional full-day Core Practices a year—two each month, across four core functions.",
-    daysLine: "36 days of transformational learning",
+    growthTitle: "36 Learning Experiences a year. One Focus: Growth.",
+    // "\n" starts a new line on wider screens
+    growthSub: "Every Practice explores the technology shaping that day’s subject -\nand how your team can use it to grow.",
 }
 
-export const SPEAKERS: Person[] = [
-    { kind: "photo", name: "Oded Netzer", subtitle: "Columbia Business School", month: "JULY 2026", upcoming: false, image: `https://assets-pretest.elred.io/prive/website-images/prive-faculty-oded-netzer-columbia.jpg` },
-    { kind: "photo", name: "Niro Sivanathan", subtitle: "London Business School", month: "SEPTEMBER 2026", upcoming: false, image: `https://assets-pretest.elred.io/prive/website-images/prive-faculty-niro-sivanathan-lbs.png` },
-    { kind: "photo", name: "Jonathan Levav", subtitle: "Stanford Business School", month: "NOVEMBER 2026", upcoming: false, image: `https://assets-pretest.elred.io/prive/website-images/prive-faculty-jonathan-levav-stanford.jpg` },
-    { kind: "photo", name: "Danny Warshay", subtitle: "Brown University", month: "JANUARY 2027", upcoming: true, image: `https://assets-pretest.elred.io/prive/website-images/prive-faculty-danny-warshay-brown.jpg` },
-    { kind: "logo", name: "Speaker TBA", subtitle: "Georgetown University", month: "MARCH 2027", upcoming: true, image: `https://assets-pretest.elred.io/prive/website-images/prive-logo-georgetown-university.png` },
-    { kind: "logo", name: "Speaker TBA", subtitle: "University of Virginia", month: "APRIL 2027", upcoming: true, image: `https://assets-pretest.elred.io/prive/website-images/prive-logo-university-of-virginia.png` },
-    // Niro returns three times in 2027: one card, all three months on the stamp
-    { kind: "photo", name: "Niro Sivanathan", subtitle: "London Business School", month: "APR · AUG · NOV 2027", sessions: 3, upcoming: true, image: `https://assets-pretest.elred.io/prive/website-images/prive-faculty-niro-sivanathan-lbs.png` },
-    { kind: "photo", name: "Amir Goldberg", subtitle: "Stanford Business School", month: "JULY 2027", upcoming: true, image: `https://assets-pretest.elred.io/prive/website-images/prive-faculty-amir-goldberg-stanford.png` },
+/* ---------- Speaker grid ----------
+   One card per entry. Put two people in `people` for a shared card (it is drawn wider).
+   photo: "" shows a neutral background until a picture is added.
+   Use "\n" in `title` to force a line break. */
+
+export type Speaker = { name: string; photo: string; position?: string } // position = CSS object-position, default "center top"
+export type SpeakerCard = { people: Speaker[]; title: string }
+
+export const SPEAKERS: SpeakerCard[] = [
+    { people: [{ name: "Oded Netzer", photo: `${ASSETS}/prive-faculty-oded-netzer-columbia.jpg` }], title: "Columbia Business School*" },
+    { people: [{ name: "Niro Sivanathan", photo: `${ASSETS}/prive-faculty-niro-sivanathan-lbs.png` }], title: "London Business School*" },
+    { people: [{ name: "Jonathan Levav", photo: `${ASSETS}/prive-faculty-jonathan-levav-stanford.jpg` }], title: "Stanford Business School*" },
+    { people: [{ name: "Danny Warshay", photo: `${ASSETS}/prive-faculty-danny-warshay-brown.jpg` }], title: "Brown University*" },
+
+    { people: [{ name: "Gaurav Chiplunkar", photo: `${CDN}/v1796385664/ab684b954b4e437ce32c943020f95a3bb399fb5e_1_qklw7b.png` }], title: "University of Virginia*" },
+    { people: [{ name: "Florin Vasvari", photo: `${CDN}/v1794912658/Florin_Vasvari_s5dyid.png` }], title: "London Business School*" },
+    { people: [{ name: "Amir Goldberg", photo: `${ASSETS}/prive-faculty-amir-goldberg-stanford.png` }], title: "Stanford Business School*" },
+    { people: [{ name: "Rajesh Srivastav", photo: `${CDN}/v1794912659/Rajesh_Srivastav_jpqbl2.png` }], title: "Former CEO, JK Helene Curtis | Bestselling author" },
+
+    { people: [{ name: "C K Venkataraman", photo: `${CDN}/v1794912659/C_K_Venkataraman_f3wq3c.png` }], title: "Former Managing Director, Titan" },
+    { people: [{ name: "Shiv Shivakumar", photo: `${CDN}/v1794912658/Shiv_Shivakumar_kcbqt9.png` }], title: "Former Chairperson & CEO, PepsiCo India" },
+    { people: [{ name: "Navin Chander", photo: `${ASSETS}/prive-expert-navin-chander.png` }], title: "12+ years of experience at Walmart" },
+    { people: [{ name: "Dr. Anil Lamba", photo: `${CDN}/v1793594604/anil-lamba_cw24fk.png` }], title: "Financial Literacy Activist | Bestselling Author" },
+
+    {
+        people: [
+            { name: "Kranti Saran", photo: `${CDN}/v1794912658/Kranti_Saran_lqlbve.png` },
+            { name: "Gaurav C. Garg", photo: `${CDN}/v1794912659/Gaurav_C._Garg_z81sba.png` },
+        ],
+        title: "Ashoka University",
+    },
+    { people: [{ name: "Syed Ata Hasnain", photo: `${CDN}/v1794921255/e995acf378ee907460f4d5567a47b0954b0c3735_1_z79cm8.png` }], title: "Ex GOC, Kashmir\nCurrent Gov. of Bihar" },
+    { people: [{ name: "Francesc Miralles", photo: `${CDN}/v1795065783/ikigai-_1_zif6yb.png` }], title: "Co-author of Ikigai" },
 ]
 
-export const LEADERS: Person[] = [
-    { kind: "photo", name: "Sunder Ramachandran", subtitle: "Author | Executive Educator", month: "NOVEMBER 2026", upcoming: false, image: `https://assets-pretest.elred.io/prive/website-images/prive-expert-sunder-ramachandran.png` },
-    // { kind: "photo", name: "Jitendra Kachhawa", subtitle: "18+ years McKinsey Supply chain expert", month: "NOVEMBER 2026", upcoming: true, image: `${CDN}/v1792401857/7d1485710daa3a1d634c05577c71b776c97e3e49_ueh50q.png` },
-    { kind: "photo", name: "Navin Chander", subtitle: "12+ years of experience at Walmart", month: "DECEMBER 2026", upcoming: true, image: `https://assets-pretest.elred.io/prive/website-images/prive-expert-navin-chander.png` },
+/* ---------- Cities ---------- */
+export const CITIES = [
+    { name: "Mumbai", icon: "/images/cities/mumbai.png" },
+    { name: "Delhi", icon: "/images/cities/delhi.png" },
+    { name: "Hyderabad", icon: "/images/cities/hyderabad.png" },
+    { name: "Bengaluru", icon: "/images/cities/bengaluru.png" },
 ]
 
-export const FUNCTIONS = [
-    { title: "Grow the Business", items: ["Marketing & Brand", "Sales", "Strategy & Growth", "Technology", "Customer service"], icon: `https://assets-pretest.elred.io/prive/website-images/prive-icon-grow.png` },
-    { title: "Run the Business", items: ["Operations", "Manufacturing", "Supply Chain", "Procurement", "Technology", "Governance", "Risk / Legal / Cybersecurity"], icon: `https://assets-pretest.elred.io/prive/website-images/prive-icon-run.png` },
-    { title: "Fund the Business", items: ["Finance", "Capital", "M&A", "Working Capital"], icon: `https://assets-pretest.elred.io/prive/website-images/prive-icon-fund.png` },
-    { title: "Build the Organisation", items: ["People", "HR", "Culture", "Leadership"], icon: `https://assets-pretest.elred.io/prive/website-images/prive-icon-build.png` },
+/* ---------- Membership comparison ----------
+   icon: "person" | "delegate" | "team" | "group"
+   In FEATURES, `included` has one value per tier, in the order of TIERS:
+   true = tick, or any text (e.g. "Pay per use"). */
+
+export type TierIcon = "person" | "delegate" | "team" | "group"
+
+export const TIERS: { label: string; amount: string; description: string; experiences: string; icon: TierIcon }[] = [
+    {
+        label: "Select",
+        amount: "2 lacs",
+        description: "Access is exclusively for the registered individual and cannot be transferred or assigned to a nominee.",
+        experiences: "24 Experiences of Transformational Learning",
+        icon: "person",
+    },
+    {
+        label: "Delegate",
+        amount: "6 lacs",
+        description: "One nominated representative from the company at each workshop",
+        experiences: "36 Experiences of Transformational Learning",
+        icon: "delegate",
+    },
+    {
+        label: "Small Teams",
+        amount: "12 lacs",
+        description: "Two nominated representatives from the company at each workshop",
+        experiences: "72 Person Experiences of Transformational Learning",
+        icon: "team",
+    },
+    {
+        label: "Enterprise",
+        amount: "18 lacs",
+        description: "Up to four nominated representatives from across the enterprise may attend each workshop, allowing greater flexibility across functions and teams.",
+        experiences: "144 Person Experiences of Transformational Learning",
+        icon: "group",
+    },
 ]
 
-export const TIERS = [
-    { label: "Delegate", amount: "5 lacs", description: "One nominated representative from the company each time", icon: `https://assets-pretest.elred.io/prive/website-images/prive-icon-delegate.png` },
-    { label: "Small Teams", amount: "10 lacs", description: "Two nominated representatives from the company each time", icon: `https://assets-pretest.elred.io/prive/website-images/prive-icon-small-teams.png` },
-    { label: "Enterprise", amount: "15 lacs", description: "Up to four nominated representatives from across the enterprise may attend each Practice, allowing for greater flexibility across functions and teams", icon: `https://assets-pretest.elred.io/prive/website-images/prive-icon-enterprise.png` },
+export const FEATURES: { title: string; text: string; included: (true | string)[] }[] = [
+    { title: "Practices", text: "Problem solving workshops focused on growth and technology", included: [true, true, true, true] },
+    { title: "Growth Cohort", text: "Small peer groups working through growth challenges together.", included: [true, true, true, true] },
+    { title: "Insights", text: "Candid conversations with leading business minds.", included: [true, true, true, true] },
+    { title: "Immersions", text: "Curated offsite learning and business immersions.", included: ["Pay per use", true, true, true] },
+    { title: "Signature Practises", text: "Problem solving workshops with world class international faculty", included: ["Pay per use", true, true, true] },
 ]

@@ -343,7 +343,7 @@ export default function WhenCarousel() {
         <div ref={rootRef} style={{ width: "100%", background: "#F4F1EE", padding: isMobile ? "32px 14px" : "64px 24px", fontFamily: F.sans, color: C.text, display: "flex", flexDirection: "column", alignItems: "center" }}>
             <div style={{ position: "relative", zIndex: 20, width: "100%", maxWidth: 1100 + gutter * 2, padding: `0 ${gutter}px`, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, marginBottom: isMobile ? 22 : 30 }}>
                 <div style={{ paddingLeft: isMobile ? 4 : 12 }}>
-                    <h2 style={{ margin: 0, fontFamily: F.serif, fontWeight: 400, fontSize: isMobile ? 32 : 40, lineHeight: 1.2 }}>What’s next</h2>
+                    <h2 style={{ margin: 0, fontFamily: F.serif, fontWeight: 400, fontSize: isMobile ? 32 : 40, lineHeight: 1.2 }}>When</h2>
                     <div style={{ width: isMobile ? 52 : 60, height: 3, background: C.accent, marginTop: 8, borderRadius: 2 }} />
                 </div>
                 <TeamDropdown

@@ -34,7 +34,7 @@ export default function Hero() {
             <div className="hero-overlay" aria-hidden />
             <motion.div className="hero-copy" style={{ scale: textScale }}>
                 <h1 id="hero-title" className="hero-title">{HERO.title}</h1>
-                <p className="hero-sub">{HERO.sub}</p>
+                {HERO.sub && <p className="hero-sub">{HERO.sub}</p>}
             </motion.div>
         </motion.section>
     )

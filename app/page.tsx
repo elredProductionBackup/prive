@@ -4,15 +4,14 @@ import { DEFAULT_DESCRIPTION, HOME_TITLE, pageMetadata } from "@/lib/seo"
 import QualificationButton from "@/components/site/QualificationButton"
 import Footer from "@/components/site/Footer"
 import MainContent from "@/components/practices/MainContent"
-import Coming from "@/components/home/Coming"
 import WhenCarousel from "@/components/events/WhenCarousel"
 import MonthCalendar from "@/components/events/MonthCalendar"
 import PreviouslyCarousel from "@/components/events/PreviouslyCarousel"
-import { AFFILIATION_NOTE, MEMBERSHIP_NOTE, NOT_LIST, NOT_NOTE } from "@/content/site"
+import { AFFILIATION_NOTE, MEMBERSHIP_NOTE, NOT_LIST } from "@/content/site"
 
 export const metadata: Metadata = pageMetadata({ title: HOME_TITLE, description: DEFAULT_DESCRIPTION, path: "/" })
 
-// 9 Nov 2026
+// 4 Dec 2026
 export default function Home() {
     return (
         <>
@@ -23,13 +22,11 @@ export default function Home() {
                 <main className="page">
                     <section className="intro" aria-labelledby="why">
                         <div className="wrap">
-                            <h2 id="why" className="section-title ruled">Why</h2>
                             <MainContent />
 
                             <div className="qual-row">
                                 <QualificationButton />
                                 <p className="small-note">{MEMBERSHIP_NOTE}</p>
-                                <Coming />
                             </div>
                         </div>
                     </section>
@@ -55,7 +52,6 @@ export default function Home() {
                                     </div>
                                 ))}
                             </dl>
-                            <p className="small-note">{NOT_NOTE}</p>
                             <p className="tiny-note">{AFFILIATION_NOTE}</p>
                         </div>
                     </section>

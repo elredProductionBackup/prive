@@ -1,53 +1,100 @@
-import { COPY, FUNCTIONS, LEADERS, SPEAKERS, TIERS, type Person } from "@/content/practices"
+import { CITIES, COPY, FEATURES, SPEAKERS, TIERS, type Speaker, type SpeakerCard, type TierIcon } from "@/content/practices"
+import { cld } from "@/lib/cld"
 import { rich } from "@/lib/rich"
 import s from "./MainContent.module.css"
 
 // Server component: sizes respond to the box width with CSS container queries,
 // so there is no layout jump on first load.
 
-// Several months ("APR · AUG · NOV 2027") print as two lines: the months, then the year
-function Stamp({ text, upcoming }: { text: string; upcoming: boolean }) {
-    const multi = text.includes("·")
-    const [months, year] = multi ? [text.replace(/\s*\d{4}$/, ""), text.match(/\d{4}$/)?.[0]] : [text, ""]
-    const longest = Math.max(months.length, 14)
+const initials = (name: string) =>
+    name
+        .replace(/^(Dr|Mr|Ms|Mrs|Prof)\.?\s+/i, "")
+        .split(/\s+/)
+        .filter((w) => /^[A-Za-z]/.test(w))
+        .map((w) => w[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase()
+
+function Photo({ p }: { p: Speaker }) {
     return (
-        <div className={`${s.stamp} ${upcoming ? s.up : s.past}`} style={{ "--stamp-scale": 14 / longest } as React.CSSProperties}>
-            {months}
-            {year && (
-                <>
-                    <br />
-                    {year}
-                </>
+        <div className={s.photo}>
+            {p.photo ? (
+                <img className={s.photoImg} src={cld(p.photo, 640)} alt={p.name} loading="lazy" decoding="async" style={p.position ? { objectPosition: p.position } : undefined} />
+            ) : (
+                // Neutral background until a photo is added in content/practices.ts
+                <div className={s.placeholder} aria-hidden>
+                    <span>{initials(p.name)}</span>
+                </div>
             )}
+            <div className={s.shade} aria-hidden />
+            <span className={s.tag}>{p.name}</span>
         </div>
     )
 }
 
-function Card({ p }: { p: Person }) {
+function Card({ c }: { c: SpeakerCard }) {
+    const wide = c.people.length > 1
     return (
-        <div className={s.card}>
-            <div className={s.cardInner}>
-                {p.kind === "logo" ? (
-                    <div className={s.logoCard}>
-                        <img className={s.logoImg} src={p.image} alt={`${p.subtitle} logo`} loading="lazy" decoding="async" />
-                        <div className={s.logoName}>{p.name}</div>
-                    </div>
-                ) : (
-                    <div className={s.photo}>
-                        <img className={s.photoImg} src={p.image} alt={`${p.name}, ${p.subtitle}`} loading="lazy" decoding="async" />
-                        <div className={s.shade} />
-                        {p.sessions && p.sessions > 1 && <span className={s.badge}>{p.sessions} sessions</span>}
-                        {/* Two-line stamps are taller, so the name sits a little higher */}
-                        <div className={s.caption} style={p.month.includes("·") ? { bottom: "19cqw" } : undefined}>
-                            <div className={s.name}>{p.name}</div>
-                            <div className={s.sub}>{p.subtitle}</div>
-                        </div>
-                    </div>
-                )}
-                <div className={s.stampWrap}>
-                    <Stamp text={p.month} upcoming={p.upcoming} />
-                </div>
+        <figure className={`${s.card} ${wide ? s.wide : ""}`}>
+            <div className={s.frame}>
+                {c.people.map((p) => (
+                    <Photo key={p.name} p={p} />
+                ))}
             </div>
+            <span className={s.rule} aria-hidden />
+            <figcaption className={s.title}>{c.title}</figcaption>
+        </figure>
+    )
+}
+
+function TierGlyph({ icon }: { icon: TierIcon }) {
+    const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const }
+    return (
+        <svg className={s.tierIcon} viewBox="0 0 32 32" aria-hidden>
+            {icon === "group" ? (
+                <g {...common}>
+                    <circle cx="16" cy="10" r="4" />
+                    <path d="M9.5 24c0-4 2.9-7 6.5-7s6.5 3 6.5 7" />
+                    <circle cx="7.5" cy="12.5" r="3" />
+                    <path d="M2.5 23.5c0-3 2.1-5.3 4.8-5.3" />
+                    <circle cx="24.5" cy="12.5" r="3" />
+                    <path d="M29.5 23.5c0-3-2.1-5.3-4.8-5.3" />
+                </g>
+            ) : (
+                <g {...common}>
+                    <circle cx="16" cy="10" r="5" />
+                    <path d="M7 27c0-5.2 4-9 9-9s9 3.8 9 9" />
+                    {icon === "team" && <path d="M16 18.5l-1.4 2.2L16 25l1.4-4.3z" fill="currentColor" stroke="none" />}
+                    {icon === "delegate" && <path d="M13 18.6l3 3 3-3" />}
+                </g>
+            )}
+        </svg>
+    )
+}
+
+const Tick = () => (
+    <svg className={s.tick} viewBox="0 0 24 24" aria-hidden>
+        <path d="M4.5 12.5l4.8 4.8L19.5 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+)
+
+function Included({ v }: { v: true | string }) {
+    return v === true ? (
+        <>
+            <Tick />
+            <span className="sr-only">Included</span>
+        </>
+    ) : (
+        <span className={s.payUse}>{v}</span>
+    )
+}
+
+function Price({ amount }: { amount: string }) {
+    return (
+        <div className={s.price}>
+            <span className={s.rupee}>₹</span>
+            {amount}
         </div>
     )
 }
@@ -55,65 +102,107 @@ function Card({ p }: { p: Person }) {
 export default function MainContent() {
     return (
         <div className={s.root}>
+            <h2 id="why" className="section-title ruled">{COPY.whyTitle}</h2>
             {COPY.why.map((t, i) => (
                 <p key={i} className={s.p}>{rich(t)}</p>
             ))}
 
-            <h2 id="what" className={`section-title ruled ${s.what}`}>What</h2>
+            <h2 id="what" className={`section-title ruled ${s.what}`}>{COPY.whatTitle}</h2>
             {COPY.what.map((t, i) => (
                 <p key={i} className={s.p}>{rich(t)}</p>
             ))}
 
-            <div className={s.block}>
-                <p className={`${s.p} ${s.bold}`}>{COPY.signatureTitle}</p>
-                <p className={`${s.p} ${s.body}`}>{rich(COPY.signatureText)}</p>
+            <div className={s.growth}>
+                <h2 className={s.growthTitle}>{COPY.growthTitle}</h2>
+                <p className={s.growthSub}>{COPY.growthSub}</p>
             </div>
 
-            <div className={`${s.cards} ${s.speakers}`}>
-                {SPEAKERS.map((p) => <Card key={p.name + p.month} p={p} />)}
-            </div>
-
-            <div className={s.beyond}>
-                <p className={`${s.p} ${s.bold}`}>{COPY.beyondTitle}</p>
-                <p className={`${s.p} ${s.body}`}>{rich(COPY.beyondText)}</p>
-            </div>
-
-            <div className={s.functions}>
-                {FUNCTIONS.map((f, i) => (
-                    <div key={f.title} className={`${s.fn} ${i % 2 ? s.fnAlt : ""}`}>
-                        <div className={s.fnIcon}>
-                            <img src={f.icon} alt="" />
-                        </div>
-                        <h3 className={s.fnTitle}>{f.title}</h3>
-                        <ul className={s.fnList}>
-                            {f.items.map((it) => <li key={it}>{it}</li>)}
-                        </ul>
-                    </div>
+            <div className={s.grid}>
+                {SPEAKERS.map((c) => (
+                    <Card key={c.people.map((p) => p.name).join("+")} c={c} />
                 ))}
             </div>
 
-            <div className={`${s.cards} ${s.leaders}`}>
-                {LEADERS.map((p) => <Card key={p.name} p={p} />)}
-            </div>
+            <ul className={s.cities} aria-label="Cities">
+                {CITIES.map((c) => (
+                    <li key={c.name} className={s.city}>
+                        <span className={s.cityDisc}>
+                            <img src={c.icon} alt="" loading="lazy" decoding="async" />
+                        </span>
+                        <span className={s.cityName}>{c.name}</span>
+                    </li>
+                ))}
+            </ul>
 
-            <p className={s.days}>{COPY.daysLine}</p>
+            {/* Membership comparison: a table on tablet/desktop, swipeable cards on phones */}
+            <div className={s.compare}>
+                <table className={s.table}>
+                    <caption className="sr-only">Membership plans compared</caption>
+                    <thead>
+                        <tr>
+                            <td />
+                            {TIERS.map((t) => (
+                                <th key={t.label} scope="col">
+                                    <TierGlyph icon={t.icon} />
+                                    <div className={s.tierLabel}>{t.label}</div>
+                                    <div className={s.goldBar} />
+                                    <Price amount={t.amount} />
+                                    <p className={s.tierDesc}>{t.description}</p>
+                                    <p className={s.tierExp}>{t.experiences}</p>
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {FEATURES.map((f) => (
+                            <tr key={f.title}>
+                                <th scope="row">
+                                    <div className={s.featTitle}>{f.title}</div>
+                                    <div className={s.featText}>{f.text}</div>
+                                </th>
+                                {f.included.map((v, i) => (
+                                    <td key={i}>
+                                        <Included v={v} />
+                                    </td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
 
-            <div className={s.tiers}>
-                {TIERS.map((t, i) => (
-                    <div key={t.label} className={s.tierWrap}>
-                        {i > 0 && <span className={`${s.divider} ${i % 2 === 0 ? s.dividerSkipMobile : ""}`} aria-hidden />}
-                        <div className={s.tier}>
-                            <img className={s.tierIcon} src={t.icon} alt="" />
-                            <div className={s.tierLabel}>{t.label}</div>
-                            <div className={s.goldBar} />
-                            <div className={s.price}>
-                                <span className={s.rupee}>₹</span>
-                                {t.amount}
+                <div className={s.plans} role="list" aria-label="Membership plans">
+                    {TIERS.map((t, ti) => (
+                        <div key={t.label} className={s.plan} role="listitem">
+                            <div className={s.planHead}>
+                                <TierGlyph icon={t.icon} />
+                                <div className={s.tierLabel}>{t.label}</div>
+                                <div className={s.goldBar} />
+                                <Price amount={t.amount} />
+                                <p className={s.tierDesc}>{t.description}</p>
+                                <p className={s.tierExp}>{t.experiences}</p>
                             </div>
-                            <p className={s.tierDesc}>{t.description}</p>
+                            <ul className={s.planList}>
+                                {FEATURES.map((f) => (
+                                    <li key={f.title}>
+                                        <div>
+                                            <div className={s.featTitle}>{f.title}</div>
+                                            <div className={s.featText}>{f.text}</div>
+                                        </div>
+                                        <div className={s.planMark}>
+                                            <Included v={f.included[ti]} />
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
-                    </div>
-                ))}
+                    ))}
+                </div>
+                <p className={s.swipe} aria-hidden>
+                    Swipe to compare plans
+                    <svg width="16" height="10" viewBox="0 0 16 10">
+                        <path d="M1 5h13M10 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                </p>
             </div>
         </div>
     )
