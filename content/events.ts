@@ -189,7 +189,8 @@ const ODED_MODULES: Module[] = [
     { title: "Summary", time: "3:30 PM - 4:15 PM", plain: true },
 ]
 
-/* January 2027 sessions (Hyderabad & Bangalore): new timings, Summary folded into Module 3 */
+/* January 2027 sessions (Hyderabad & Bangalore): new timings, Modules 2 & 3 run as one block
+   (with the Summary), lunch from 12:30 PM */
 const ODED_2027_POPUP_DESCRIPTION =
     "Your team has never had more data. Your decisions have never been harder to defend. Netzer’s work sits in that gap — how strong operators build intuition that holds when the dashboards disagree with each other, and how they know which number to ignore."
 const ODED_2027_MODULES: Module[] = [
@@ -201,19 +202,20 @@ const ODED_2027_MODULES: Module[] = [
     },
     { break: "Coffee Break", time: "10:30 AM - 10:45 AM" },
     {
+        label: "Module 2 & 3",
         title: "Framing the problem",
-        time: "10:45 AM - 12:00 PM",
+        time: "10:45 AM - 12:30 PM",
         icon: "search",
         text: ["This session focuses on the ability to identify, analyze, and delineate problems."],
+        parts: [
+            {
+                title: "Becoming a fierce interrogator of data",
+                text: ["This session focuses on the ability to build intuition and honing your business acumen."],
+            },
+            { title: "Summary" },
+        ],
     },
-    { break: "Lunch Break", time: "12:00 PM - 1:00 PM" },
-    {
-        title: "Becoming a fierce interrogator of data",
-        time: "1:00 PM - 2:00 PM",
-        icon: "search",
-        text: ["This session focuses on the ability to build intuition and honing your business acumen."],
-        parts: [{ title: "Summary" }],
-    },
+    { break: "Lunch", time: "12:30 PM onwards" },
 ]
 
 export const EVENTS: PracticeEvent[] = [
@@ -610,7 +612,7 @@ export const EVENTS: PracticeEvent[] = [
         },
         popupTitle: "Columbia Business School",
         popupDate: "6th & 7th January",
-        time: "9:00 AM - 2:00 PM",
+        time: "9:00 AM - 12:30 PM",
         takeaways: ODED_TAKEAWAYS,
         modules: ODED_2027_MODULES,
     },
@@ -625,7 +627,7 @@ export const EVENTS: PracticeEvent[] = [
         description:
             "See, Solve, Scale\nDanny Warshay is a Professor and Executive Director of the Nelson Center for Entrepreneurship at Brown University. He leads creative and thought-provoking workshops on entrepreneurship around the world.",
         popupDescription:
-            "Danny Warshay is a Professor and Executive Director of the Nelson Center for Entrepreneurship at Brown University. He leads creative and thought-provoking workshops on entrepreneurship around the world. He began his entrepreneurial pursuits while an undergraduate at Brown as a member of the startup leadership team of Clearview Software, which was acquired by Apple. Since then, he has co-founded and sold companies in fields ranging from software and advanced materials to consumer products and media. His course at Brown, The Entrepreneurial Process, has been recognized as the highest-rated course on campus.\n\nBased on this course, Danny has written the award-winning book SEE SOLVE SCALE: How Anyone Can Turn an Unsolved Problem into a Breakthrough Success. Danny received an A.B. in History, magna cum laude, from Brown University and an M.B.A. from Harvard Business School, and he is a Fellow of the Royal Society of Arts. In addition to spending time with his wife and three children, Danny loves the mental and physical challenges and rewards of vinyasa yoga. He is also an avid (and tortured) Cleveland sports fan. Learn more about Danny Warshay on his website: DannyWarshay.com.\n\nI invite all of my workshop participants to join the LinkedIn Warshay Innovation Network. The private advising would be on the need, case by case time commitments.",
+            "Entrepreneurship is a structured process for solving problem without regard to the resources you currently control. It encompasses three primary activities:\n1) **See**: Finding and validating an unmet need\n2) **Solve**: Developing a small-scale solution with few resources and\n3) **Scale**: Creating a business model to have long-term impact at scale.\nThis is a process that applies to a wide range of contexts including established organizations looking to innovate. Our See Solve Scale workshops will present elements of this entrepreneurial process through Harvard Business School case studies and interactive training sessions that illustrate essential elements of a learnable and teachable framework and highlight practical approaches to entrepreneurial success.",
         sessions: [
             at("8th January", "Mumbai", MUMBAI_TAJ),
             at("9th January", "Delhi", DEL_JW_AEROCITY),
@@ -641,5 +643,36 @@ export const EVENTS: PracticeEvent[] = [
         },
         popupTitle: "Brown University",
         popupDate: "8th & 9th January",
+        time: "8:00 AM - 1:20 PM",
+        takeaways: [
+            "Understand and apply the See Solve Scale entrepreneurial process to your business",
+            "The benefits of scarce resources",
+            "The burdens of abundant resources",
+            "The sweet spot of team composition",
+            "Ikigai — Living a life of meaning and purpose",
+            "Develop entrepreneurial confidence in some ways significantly outside of your day-to-day comfort zones",
+            "Enhance your communication skills by sharing your analysis of Harvard Business School case studies",
+            "Build your entrepreneurial network and gain access to other Entrepreneurial Process participants who have used this methodology through the Warshay Innovation Network of all of my alumni worldwide",
+        ],
+        modules: [
+            {
+                title: "How to apply the See Solve Scale Entrepreneurial Process to your established business",
+                time: "8:00 AM - 9:30 AM",
+                icon: "search",
+            },
+            { break: "Coffee Break", time: "9:30 AM - 9:50 AM" },
+            {
+                title: "R&R Harvard Business School Case Study: entrepreneurship in a pure startup with a focus on the benefits of scarce resources",
+                time: "9:50 AM - 11:30 AM",
+                icon: "search",
+            },
+            { break: "Coffee Break", time: "11:30 AM - 11:50 AM" },
+            {
+                title: "Knight Ridder Harvard Business School Case Study: entrepreneurship in an established business with a focus on the burdens of abundant resources",
+                time: "11:50 AM - 1:20 PM",
+                icon: "search",
+            },
+            { break: "Lunch and Networking", time: "1:20 PM onwards" },
+        ],
     },
 ]
