@@ -19,7 +19,7 @@ export default function Footer() {
                     </ul>
                 </div>
                 <ul className="footer-social">
-                    {FOOTER.footerSocial.map((label) => FOOTER.social.find((i) => i.label === label)!).filter(Boolean).map((i) => (
+                    {FOOTER.social.map((i) => (
                         <li key={i.label}>
                             <NavLink item={i}>
                                 <span>{i.label}</span>
