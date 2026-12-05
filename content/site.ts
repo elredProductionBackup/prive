@@ -19,7 +19,7 @@ export const NAV: NavItem[] = [
     { label: "Qualification & Membership", action: "modal:qualification" },
     { label: "Wider Perspective", href: "/work/wider-perspective" },
     { label: "Operating Philosophy", action: "modal:philosophy" },
-    { label: "Huddle", href: "/work/huddle" },
+    { label: "Growth Cohort", href: "/work/huddle" },
     { label: "FAQ", action: "modal:faq" },
     { label: "Contact", href: "/contact" },
 ]
