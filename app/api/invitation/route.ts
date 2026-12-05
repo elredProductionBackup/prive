@@ -11,7 +11,7 @@ import { EVENTS, cityChoices } from "@/content/events"
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
-const MAX = { name: 120, email: 200, phone: 25, company: 300, notes: 2000, page: 500 }
+const MAX = { name: 120, email: 200, phone: 25, company: 300, designation: 120, notes: 2000, page: 500 }
 
 // Light per-instance limit so one visitor can't flood the inbox
 const hits = new Map<string, number[]>()
@@ -48,6 +48,7 @@ export async function POST(req: Request) {
     const email = str(body.email, MAX.email)
     const phone = str(body.phone, MAX.phone)
     const company = str(body.company, MAX.company)
+    const designation = str(body.designation, MAX.designation)
     const notes = str(body.notes, MAX.notes)
     const page = str(body.page, MAX.page)
     const eventId = str(body.eventId, 80)
@@ -57,6 +58,7 @@ export async function POST(req: Request) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail("Please enter a valid email address.", 400)
     if (!/^[+\d()\-.\s]+$/.test(phone) || digits.length < 8 || digits.length > 15) return fail("Please enter a valid phone number.", 400)
     if (!company) return fail("Please enter your company website or LinkedIn link.", 400)
+    if (designation.length < 2) return fail("Please enter your designation.", 400)
 
     const ev = EVENTS.find((e) => e.id === eventId)
     if (!ev) return fail("This event is no longer open for requests. Please refresh the page.", 400)
@@ -87,6 +89,7 @@ export async function POST(req: Request) {
         phone,
         city,
         company,
+        designation,
         notes,
         page,
         utm_source: attribution.utm_source || "",

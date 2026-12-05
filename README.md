@@ -72,8 +72,8 @@ are self-hosted from `app/fonts/` via `next/font/local` (`app/fonts.ts`).
 ## Request an invitation form
 
 The **I am Interested** button in each event popup opens the on-site form in
-`components/site/InvitationModal.tsx` (the carousel cards have no Register button; people open View Details first). It asks for name, email, phone, company (optional) and
-notes (optional); the request is recorded against that event, with no date picker.
+`components/site/InvitationModal.tsx` (the carousel cards have no Register button; people open View Details first). It asks for name, email, phone, city (events in 2+ cities),
+company website or LinkedIn, designation and notes (optional); the request is recorded against that event, with no date picker.
 
 - Which events get the button: `register: true` on the event in `content/events.ts`.
   Events with `hideViewDetails` have no popup, so no button

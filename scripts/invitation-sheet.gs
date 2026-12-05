@@ -4,8 +4,12 @@
  * "I am Interested" / "Request an invitation" (every request):
  *   • adds a row to the "All requests" tab
  *   • adds the same row to a tab named after the event they chose (created automatically)
- *   • keeps a "Summary" tab with the number of requests per event, and per event + city
- *   • "City" = the city they picked (events in 2+ cities: Navin, Oded, Danny…), blank otherwise
+ *   • keeps a "Summary" tab with the number of requests per event, and per event + city.
+ *     It counts the rows in each event's own tab, so deleting a test/dummy row from an event
+ *     tab (e.g. Navin's) takes it off the Summary straight away.
+ *   • "City" (right after Phone, same order as the form) = the city they picked for events in
+ *     2+ cities (Navin, Oded, Danny…), blank otherwise
+ *   • "Designation" (right after Company, same order as the form). Required on the form.
  *
  * "Apply for Membership" (website sends form: "membership"):
  *   • adds a row to the "Apply for Membership" tab only, with its own columns
@@ -25,6 +29,14 @@
  *       INVITATION_WEBHOOK_SECRET = <the same SECRET as below>
  *     then redeploy the site.
  *
+ * After pasting this version: run "setup" once. It inserts the Designation column after Company
+ * in every existing tab (older rows get it blank), then redeploy (see "Editing this script" below).
+ *
+ * Summary updating by itself when rows are deleted needs a trigger: run "setup" once more
+ * after pasting a new version of this script (safe to re-run, it never adds a trigger twice).
+ * There is also a "Privé" menu in the sheet: "Refresh summary" and "Fix missing headers".
+ * If a tab's header row gets deleted, it is put back automatically (or use that menu item).
+ *
  * Editing this script later: Deploy → Manage deployments → ✏️ → Version: New version → Deploy
  * (the URL stays the same; without a new version the old code keeps running).
  */
@@ -36,6 +48,8 @@ const MEMBERSHIP_TAB = "Apply for Membership"
 
 // I am Interested: [key sent by the website, column header in the sheet]
 // Do not reorder or rename: existing rows in every event tab follow this exact order.
+// (City was added after Phone in Dec 2026; placeCity() inserts that column into older tabs.
+//  Designation was added after Company in Dec 2026; placeDesignation() does the same for it.)
 const COLUMNS = [
   ["submittedAt", "Submitted at"],
   ["event", "Event"],
@@ -43,7 +57,9 @@ const COLUMNS = [
   ["name", "Name"],
   ["email", "Email"],
   ["phone", "Phone"],
+  ["city", "City"],
   ["company", "Company"],
+  ["designation", "Designation"],
   ["notes", "Notes"],
   ["utm_source", "utm_source"],
   ["utm_medium", "utm_medium"],
@@ -56,9 +72,10 @@ const COLUMNS = [
   ["referrer", "Referrer"],
   ["page", "Page"],
   ["eventId", "Event ID"],
-  ["city", "City"], // added Dec 2026: an existing tab gets this header with its next request
 ]
 const HEADERS = COLUMNS.map((c) => c[1])
+const CITY_HEADERS = HEADERS.filter((h) => h !== "Designation") // order used before Designation was added
+const OLD_HEADERS = CITY_HEADERS.filter((h) => h !== "City") // order used before City went after Phone
 
 // Apply for Membership: its own tab, its own columns. New columns go at the end only.
 const MEMBERSHIP_COLUMNS = [
@@ -103,7 +120,7 @@ function doPost(e) {
     const row = toRow(COLUMNS, data)
     tab(ss, ALL_TAB).appendRow(row)
     tab(ss, eventTabName(data)).appendRow(row)
-    ensureSummary(ss)
+    writeSummary(ss)
     lock.releaseLock()
     return reply({ ok: true })
   } catch (err) {
@@ -132,7 +149,12 @@ function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet()
   tab(ss, ALL_TAB)
   tab(ss, MEMBERSHIP_TAB, MEMBERSHIP_HEADERS)
-  ensureSummary(ss)
+  ss.getSheets().forEach(restoreHeader) // put back any deleted header rows
+  ss.getSheets().forEach(placeColumns) // City after Phone, Designation after Company, in every event tab
+  writeSummary(ss)
+  // Rebuild the Summary whenever rows are deleted or cells edited by hand
+  const has = ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === "refreshSummary")
+  if (!has) ScriptApp.newTrigger("refreshSummary").forSpreadsheet(ss).onChange().create()
   const first = ss.getSheets()[0]
   if (first.getName() !== ALL_TAB && first.getName() !== SUMMARY_TAB && first.getLastRow() === 0) ss.deleteSheet(first)
 }
@@ -145,7 +167,7 @@ function testRow() {
         secret: SECRET, submittedAt: new Date().toISOString(), eventId: "test-event",
         event: "TEST — delete me", dates: "1st January", name: "Test Person",
         email: "test@example.com", phone: "+91 98765 43210", company: "Test Co", notes: "Testing",
-        city: "Mumbai",
+        city: "Mumbai", designation: "Director",
       }),
     },
   })
@@ -178,11 +200,58 @@ function tab(ss, name, headers) {
     sh.setFrozenRows(1)
     sh.getRange("A:A").setNumberFormat("dd mmm yyyy, hh:mm")
     sh.setColumnWidths(1, 8, 170)
-  } else if (sh.getLastColumn() < headers.length) {
-    // Tab made before new columns were added at the end: write the full header row again
-    sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold").setBackground("#F3EEE7")
+  } else if (headers === HEADERS) {
+    restoreHeader(sh) // header row deleted by hand: put it back first
+    placeColumns(sh) // older tab: insert City / Designation before writing a row
+  } else {
+    restoreHeader(sh)
   }
   return sh
+}
+
+// City sits right after Phone (column G), in the same order as the form. Tabs made before that
+// get an empty City column inserted there, so their old rows stay lined up. A "City" column left
+// at the end by the earlier version has its values moved in; "City date" columns are removed.
+// Runs on each request for the tabs it writes to, and on every tab when "setup" is run.
+function placeCity(sh) {
+  const width = sh.getLastColumn()
+  if (width < 7) return
+  const head = sh.getRange(1, 1, 1, width).getValues()[0].map(String)
+  if (head[0] !== HEADERS[0] || head[1] !== HEADERS[1]) return // not an event tab
+  if (head[6] === "City") return // already in place
+  if (head[5] !== "Phone") return // unknown layout: leave it alone
+  sh.insertColumnAfter(6) // takes the header formatting of Phone
+  sh.getRange(1, 7).setValue("City")
+  const now = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String)
+  for (let c = now.length; c > 7; c--) {
+    if (now[c - 1] === "City") {
+      const n = sh.getLastRow() - 1
+      if (n > 0) sh.getRange(2, c, n, 1).copyTo(sh.getRange(2, 7, n, 1), { contentsOnly: true })
+      sh.deleteColumn(c)
+    } else if (now[c - 1] === "City date") {
+      sh.deleteColumn(c)
+    }
+  }
+}
+
+// Designation sits right after Company (column I), in the same order as the form. Tabs made
+// before that get an empty Designation column inserted there, so their old rows stay lined up.
+// Runs after placeCity(), which puts Company in column H.
+function placeDesignation(sh) {
+  const width = sh.getLastColumn()
+  if (width < 8) return
+  const head = sh.getRange(1, 1, 1, width).getValues()[0].map(String)
+  if (head[0] !== HEADERS[0] || head[1] !== HEADERS[1]) return // not an event tab
+  if (head[8] === "Designation") return // already in place
+  if (head[6] !== "City" || head[7] !== "Company") return // unknown layout: leave it alone
+  sh.insertColumnAfter(8) // takes the header formatting of Company
+  sh.getRange(1, 9).setValue("Designation")
+}
+
+// Brings an older event tab up to the current column order
+function placeColumns(sh) {
+  placeCity(sh)
+  placeDesignation(sh)
 }
 
 function eventTabName(data) {
@@ -191,24 +260,123 @@ function eventTabName(data) {
   return name.slice(0, 95) || "Unknown event"
 }
 
-function ensureSummary(ss) {
+// Sheet menu: Privé → Refresh summary
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu("Privé")
+    .addItem("Refresh summary", "refreshSummary")
+    .addItem("Fix missing headers", "fixHeaders")
+    .addToUi()
+}
+
+// Menu / editor: put back the header row on every tab where it was deleted or cleared
+function fixHeaders() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet()
+  const fixed = ss.getSheets().filter(restoreHeader).map((sh) => sh.getName())
+  ss.getSheets().forEach(placeColumns)
+  writeSummary(ss)
+  ss.toast(fixed.length ? "Header row put back on: " + fixed.join(", ") : "All headers are in place.", "Privé", 8)
+}
+
+// A tab whose header row was deleted (row 1 is now a request) or cleared (row 1 is empty):
+// works out which column order its rows use, puts the matching header in row 1, then
+// placeColumns() moves City / Designation into place if needed. Returns true when it fixed something.
+function restoreHeader(sh) {
+  const name = sh.getName()
+  if (name === SUMMARY_TAB || sh.getLastRow() === 0) return false
+  const values = sh.getDataRange().getValues()
+  const first = values[0].map((v) => (v instanceof Date ? v : String(v).trim()))
+  if (first[0] === HEADERS[0]) return false // header is there
+  const cleared = first.every((v) => v === "")
+  const rows = cleared ? values.slice(1) : values
+  if (!rows.length || !(rows[0][0] instanceof Date)) return false // not a request tab
+
+  let headers
+  if (name === MEMBERSHIP_TAB) {
+    headers = MEMBERSHIP_HEADERS
+  } else {
+    // Only tabs this script made: "All requests", or a tab named after the event in its rows
+    if (name !== ALL_TAB && name !== eventTabName({ event: rows[0][1] })) return false
+    // Event ID ("seeing-past-the-order") is column S in the oldest order, T once City went after
+    // Phone, and U now that Designation follows Company
+    const slug = (c) => rows.filter((r) => /^[a-z0-9]+(-[a-z0-9]+)+$/.test(String(r[c] || "").trim())).length
+    const s18 = slug(18), s19 = slug(19), s20 = slug(20)
+    if (s20 > s19 && s20 > s18) {
+      headers = HEADERS
+    } else if (s19 > s18) {
+      headers = CITY_HEADERS.slice()
+    } else {
+      headers = OLD_HEADERS.slice()
+      const used = (c) => rows.some((r) => String(r[c] == null ? "" : r[c]).trim() !== "")
+      if (used(19)) headers.push("City") // City at the end, from the earlier version
+      if (used(20)) headers.push("City date")
+    }
+  }
+
+  if (!cleared) sh.insertRowBefore(1)
+  sh.getRange(1, 1, 1, sh.getMaxColumns()).clearFormat()
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold").setBackground("#F3EEE7")
+  if (!cleared) sh.getRange(2, 1, 1, sh.getMaxColumns()).setFontWeight("normal").setBackground(null)
+  sh.getRange(2, 1, sh.getMaxRows() - 1, 1).setNumberFormat("dd mmm yyyy, hh:mm")
+  sh.setFrozenRows(1)
+  if (headers !== MEMBERSHIP_HEADERS) placeColumns(sh)
+  return true
+}
+
+// Runs on every change to the sheet (trigger made by setup) and from the menu
+function refreshSummary() {
+  const lock = LockService.getScriptLock()
+  if (!lock.tryLock(15000)) return // a website request is writing; it refreshes the Summary itself
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet()
+    ss.getSheets().forEach(restoreHeader) // a header row deleted by hand comes straight back
+    writeSummary(ss)
+  } finally {
+    lock.releaseLock()
+  }
+}
+
+// Summary = requests counted from each event's own tab (not from "All requests"), so a row
+// deleted from an event tab is no longer counted. City is found by its header. Columns A–B: per event. E–G: per event + city.
+function writeSummary(ss) {
+  const perEvent = []
+  const perCity = []
+  ss.getSheets().forEach((sh) => {
+    const name = sh.getName()
+    if (name === ALL_TAB || name === SUMMARY_TAB || name === MEMBERSHIP_TAB) return
+    const values = sh.getDataRange().getValues()
+    const head = values[0] || []
+    if (head[0] !== HEADERS[0] || head[1] !== HEADERS[1]) return // not an event tab
+    const col = (h) => head.indexOf(h)
+    const nameCol = col("Name"), emailCol = col("Email"), cityCol = col("City")
+    const filled = (row, c) => c >= 0 && String(row[c]).trim() !== ""
+    let total = 0
+    const cities = {}
+    values.slice(1).forEach((row) => {
+      // A row counts while it still has a date, name or email (fully cleared rows don't count)
+      if (!filled(row, 0) && !filled(row, nameCol) && !filled(row, emailCol)) return
+      total++
+      if (filled(row, cityCol)) {
+        const c = String(row[cityCol]).trim()
+        cities[c] = (cities[c] || 0) + 1
+      }
+    })
+    if (!total) return
+    perEvent.push([name, total])
+    Object.keys(cities).sort().forEach((c) => perCity.push([name, c, cities[c]]))
+  })
+  perEvent.sort((a, b) => b[1] - a[1])
+  perCity.sort((a, b) => (a[0] === b[0] ? 0 : a[0] < b[0] ? -1 : 1))
+
   let sh = ss.getSheetByName(SUMMARY_TAB)
-  if (!sh) {
-    sh = ss.insertSheet(SUMMARY_TAB, 0)
-    sh.getRange("A1").setFormula(
-      "=QUERY('" + ALL_TAB + "'!A:B,\"select B, count(A) where A is not null group by B order by count(A) desc label B 'Event', count(A) 'Requests'\",1)"
-    )
-    sh.getRange("1:1").setFontWeight("bold")
-    sh.setColumnWidth(1, 360)
-  }
-  // Requests per event and city (column T = City). Added once, also to an existing Summary.
-  if (!sh.getRange("E1").getFormula()) {
-    sh.getRange("E1").setFormula(
-      "=QUERY('" + ALL_TAB + "'!A:T,\"select B, T, count(A) where A is not null and T is not null group by B, T order by B, T label B 'Event', T 'City', count(A) 'Requests'\",1)"
-    )
-    sh.setColumnWidth(5, 360)
-    sh.setColumnWidth(6, 140)
-  }
+  if (!sh) sh = ss.insertSheet(SUMMARY_TAB, 0)
+  sh.clearContents() // also removes the old QUERY formulas from earlier versions
+  sh.getRange(1, 1, perEvent.length + 1, 2).setValues([["Event", "Requests"]].concat(perEvent))
+  sh.getRange(1, 5, perCity.length + 1, 3).setValues([["Event", "City", "Requests"]].concat(perCity))
+  sh.getRange("1:1").setFontWeight("bold")
+  sh.setColumnWidth(1, 360)
+  sh.setColumnWidth(5, 360)
+  sh.setColumnWidth(6, 140)
 }
 
 function reply(obj) {

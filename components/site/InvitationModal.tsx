@@ -13,9 +13,9 @@ import { captureAttribution, readAttribution } from "@/lib/attribution"
 // On success it pushes `invitation_request_submitted` to the GTM dataLayer, which is
 // how Tag Manager / Meta count each request.
 
-type Fields = { name: string; email: string; phone: string; city: string; company: string; notes: string; website: string }
+type Fields = { name: string; email: string; phone: string; city: string; company: string; designation: string; notes: string; website: string }
 type Errors = Partial<Record<keyof Fields, string>>
-const EMPTY: Fields = { name: "", email: "", phone: "", city: "", company: "", notes: "", website: "" }
+const EMPTY: Fields = { name: "", email: "", phone: "", city: "", company: "", designation: "", notes: "", website: "" }
 
 function validate(f: Fields, askCity: boolean): Errors {
     const e: Errors = {}
@@ -26,6 +26,7 @@ function validate(f: Fields, askCity: boolean): Errors {
     if (askCity && !f.city) e.city = "Please choose the city you’d like to attend."
     // Any text is accepted (a link, a company name, anything): it only can't be left empty
     if (!f.company.trim()) e.company = "Please enter your company website or LinkedIn link."
+    if (f.designation.trim().length < 2) e.designation = "Please enter your designation."
     return e
 }
 
@@ -123,6 +124,7 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                     phone: f.phone.trim(),
                     city: f.city,
                     company: f.company.trim(),
+                    designation: f.designation.trim(),
                     notes: f.notes.trim(),
                     website: f.website, // spam trap, left empty by people
                     page: window.location.pathname + window.location.search,
@@ -232,8 +234,11 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                                 <Field id="inv-company" label="Company website or LinkedIn" error={errors.company}>
                                     <input id="inv-company" className="inv-input" type="text" inputMode="url" autoComplete="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={300} placeholder="yourcompany.com or LinkedIn link" value={f.company} onChange={set("company")} aria-invalid={!!errors.company} aria-describedby={errors.company ? "inv-company-error" : undefined} />
                                 </Field>
+                                <Field id="inv-designation" label="Designation" error={errors.designation}>
+                                    <input id="inv-designation" className="inv-input" type="text" autoComplete="organization-title" maxLength={120} placeholder="e.g. Director, Head of Sales" value={f.designation} onChange={set("designation")} aria-invalid={!!errors.designation} aria-describedby={errors.designation ? "inv-designation-error" : undefined} />
+                                </Field>
                                 <Field id="inv-notes" label="Notes" opt>
-                                    <textarea id="inv-notes" className="inv-input" maxLength={2000} placeholder="Anything else you’d like us to know, such as your role or who else from your team may attend" value={f.notes} onChange={set("notes")} />
+                                    <textarea id="inv-notes" className="inv-input" maxLength={2000} placeholder="Anything else you’d like us to know, such as who else from your team may attend" value={f.notes} onChange={set("notes")} />
                                 </Field>
 
                                 {/* Spam trap: hidden from people, bots fill it in */}
