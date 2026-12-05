@@ -27,6 +27,7 @@ function validate(f: Fields, askCity: boolean): Errors {
     // Any text is accepted (a link, a company name, anything): it only can't be left empty
     if (!f.company.trim()) e.company = "Please enter your company website or LinkedIn link."
     if (f.designation.trim().length < 2) e.designation = "Please enter your designation."
+    if (!f.notes.trim()) e.notes = "Please tell us why you should get complimentary access."
     return e
 }
 
@@ -237,8 +238,8 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                                 <Field id="inv-designation" label="Designation" error={errors.designation}>
                                     <input id="inv-designation" className="inv-input" type="text" autoComplete="organization-title" maxLength={120} placeholder="e.g. Director, Head of Sales" value={f.designation} onChange={set("designation")} aria-invalid={!!errors.designation} aria-describedby={errors.designation ? "inv-designation-error" : undefined} />
                                 </Field>
-                                <Field id="inv-notes" label="Notes" opt>
-                                    <textarea id="inv-notes" className="inv-input" maxLength={2000} placeholder="Anything else you’d like us to know, such as who else from your team may attend" value={f.notes} onChange={set("notes")} />
+                                <Field id="inv-notes" label="Tell us why you should get complimentary access." error={errors.notes}>
+                                    <textarea id="inv-notes" className="inv-input" maxLength={2000} placeholder="A few lines about you, your work and what you’d bring to the room" value={f.notes} onChange={set("notes")} aria-invalid={!!errors.notes} aria-describedby={errors.notes ? "inv-notes-error" : undefined} />
                                 </Field>
 
                                 {/* Spam trap: hidden from people, bots fill it in */}
