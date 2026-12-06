@@ -1,7 +1,7 @@
 import { CITIES, COPY, FEATURES, SPEAKERS, TIERS, type Speaker, type SpeakerCard, type TierIcon } from "@/content/practices"
 import { cld } from "@/lib/cld"
 import { rich } from "@/lib/rich"
-import ScrollDots from "./ScrollDots"
+import FacultySheet from "./FacultySheet"
 import SwipeHint from "./SwipeHint"
 import s from "./MainContent.module.css"
 
@@ -18,19 +18,23 @@ const initials = (name: string) =>
         .join("")
         .toUpperCase()
 
-function Photo({ p }: { p: Speaker }) {
+function Photo({ p, mini = false }: { p: Speaker; mini?: boolean }) {
     return (
         <div className={s.photo}>
             {p.photo ? (
-                <img className={s.photoImg} src={cld(p.photo, 640)} alt={p.name} loading="lazy" decoding="async" style={p.position ? { objectPosition: p.position } : undefined} />
+                <img className={s.photoImg} src={cld(p.photo, mini ? 320 : 640)} alt={p.name} loading="lazy" decoding="async" style={p.position ? { objectPosition: p.position } : undefined} />
             ) : (
                 // Neutral background until a photo is added in content/practices.ts
                 <div className={s.placeholder} aria-hidden>
                     <span>{initials(p.name)}</span>
                 </div>
             )}
-            <div className={s.shade} aria-hidden />
-            <span className={s.tag}>{p.name}</span>
+            {!mini && (
+                <>
+                    <div className={s.shade} aria-hidden />
+                    <span className={s.tag}>{p.name}</span>
+                </>
+            )}
         </div>
     )
 }
@@ -50,20 +54,54 @@ function Card({ c }: { c: SpeakerCard }) {
     )
 }
 
-// Phones show the speakers 4 to a slide (2 x 2). A shared card counts as two places.
-const SLIDES: SpeakerCard[][] = SPEAKERS.reduce<{ slides: SpeakerCard[][]; used: number }>(
-    (acc, c) => {
-        const size = c.people.length > 1 ? 2 : 1
-        if (!acc.slides.length || acc.used + size > 4) {
-            acc.slides.push([])
-            acc.used = 0
-        }
-        acc.slides[acc.slides.length - 1].push(c)
-        acc.used += size
-        return acc
-    },
-    { slides: [], used: 0 },
-).slides
+/* ---- Phones: drifting speaker rows ----
+   Everyone in SPEAKERS (a shared card gives two people), dealt into 3 rows so each row starts with a professor.
+   Rows drift in alternating directions; touching a row pauses it. */
+type Person = Speaker & { title: string }
+const PEOPLE: Person[] = SPEAKERS.flatMap((c) => c.people.map((p) => ({ ...p, title: c.title.replace(/\n/g, " ") })))
+const ROWS: Person[][] = [0, 1, 2].map((r) => PEOPLE.filter((_, i) => i % 3 === r))
+const FACES = PEOPLE.filter((p) => p.photo).slice(0, 3).map((p) => cld(p.photo, 96))
+
+function MiniCard({ p }: { p: Person }) {
+    return (
+        <div className={s.mCard}>
+            <div className={s.mFrame}>
+                <Photo p={p} mini />
+                <div className={s.shade} aria-hidden />
+                <div className={s.mText}>
+                    <span className={s.mName}>{p.name}</span>
+                    <span className={s.mRole}>{p.title}</span>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+function Marquee() {
+    return (
+        <div className={s.marquee}>
+            {ROWS.map((row, r) => (
+                <div key={r} className={s.mRow} style={{ "--dur": `${row.length * 8}s`, "--delay": `${-r * 7}s` } as React.CSSProperties} data-dir={r % 2 ? "right" : "left"}>
+                    <div className={s.mTrack}>
+                        {/* The row twice, so the loop has no seam. The copy is hidden from screen readers. */}
+                        <div className={s.mSet}>
+                            {row.map((p) => (
+                                <MiniCard key={p.name} p={p} />
+                            ))}
+                        </div>
+                        <div className={`${s.mSet} ${s.mCopy}`} aria-hidden>
+                            {row.map((p) => (
+                                <MiniCard key={p.name} p={p} />
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            ))}
+        </div>
+    )
+}
+
+const cards = SPEAKERS.map((c) => <Card key={c.people.map((p) => p.name).join("+")} c={c} />)
 
 function TierGlyph({ icon }: { icon: TierIcon }) {
     const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const }
@@ -134,17 +172,17 @@ export default function MainContent() {
                 <p className={s.growthSub}>{COPY.growthSub}</p>
             </div>
 
-            {/* One grid on tablet/desktop; on phones each group of 4 becomes a swipeable slide */}
-            <div id="speakers-track" className={s.grid}>
-                {SLIDES.map((slide, i) => (
-                    <div key={i} className={s.slide}>
-                        {slide.map((c) => (
-                            <Card key={c.people.map((p) => p.name).join("+")} c={c} />
-                        ))}
-                    </div>
-                ))}
+            {/* Tablet/desktop: one grid of every speaker card */}
+            <div className={s.grid}>{cards}</div>
+
+            {/* Phones: drifting rows, a line, and a button that opens every card in a full-screen sheet */}
+            <div className={s.phoneSpeakers}>
+                <Marquee />
+                <p className={s.speakersLine}>{COPY.speakersLine}</p>
+                <FacultySheet label={COPY.seeAll.replace("{n}", String(PEOPLE.length))} title={COPY.sheetTitle} avatars={FACES}>
+                    {cards}
+                </FacultySheet>
             </div>
-            <ScrollDots target="speakers-track" count={SLIDES.length} className={s.speakerDots} label="speakers slide" />
 
             <ul className={s.cities} aria-label="Cities">
                 {CITIES.map((c) => (

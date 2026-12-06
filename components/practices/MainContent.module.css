@@ -28,46 +28,95 @@
     color: var(--brown);
     text-wrap: balance;
 }
-.growthSub { margin: 12px auto 0; max-width: 46ch; font-family: var(--serif); font-size: clamp(16px, 4.4cqw, 24px); line-height: 1.45; color: #36332e; text-wrap: balance; }
-@container practices (min-width: 640px) { .growthSub { max-width: none; white-space: pre-line; font-size: clamp(18px, 2.8cqw, 24px); } .growthTitle { font-size: clamp(32px, 5cqw, 46px); } }
+/* Small tagline under the heading */
+.growthSub { margin: 10px auto 0; max-width: 40ch; font-family: var(--serif); font-size: 12.5px; line-height: 1.5; letter-spacing: 0.01em; color: #7d766c; text-wrap: balance; }
+@container practices (min-width: 640px) { .growthSub { max-width: none; white-space: pre-line; font-size: 15px; margin-top: 12px; } .growthTitle { font-size: clamp(32px, 5cqw, 46px); } }
+@container practices (min-width: 849px) { .growthSub { font-size: 16px; } }
 
-/* ---- Speaker grid ----
-   Phones: a swipeable track, each .slide holds 4 cards in 2 columns.
-   Tablet/desktop: the slides "disappear" (display: contents) and all cards flow in one centred grid. */
-.grid {
+/* ---- Speaker grid: tablet/desktop (phones get the drifting rows below) ---- */
+.grid { display: none; }
+@container practices (min-width: 640px) {
+    .grid {
+        --cols: 3;
+        --gap-x: 24px;
+        --card: calc((100% - (var(--cols) - 1) * var(--gap-x)) / var(--cols));
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        column-gap: var(--gap-x);
+        row-gap: 40px;
+        max-width: 1010px;
+        margin: calc(var(--section) * 0.65) auto 0;
+    }
+}
+@container practices (min-width: 849px) { .grid { --cols: 4; --gap-x: clamp(28px, 5cqw, 54px); row-gap: 44px; } }
+
+/* ---- Phones: three rows of portraits drifting in alternating directions ---- */
+.phoneSpeakers { margin-top: calc(var(--section) * 0.6); text-align: center; }
+@container practices (min-width: 640px) { .phoneSpeakers { display: none; } }
+.marquee {
+    /* Full screen width, past the page padding */
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%);
+}
+.mRow { overflow: hidden; }
+.mTrack { display: flex; width: max-content; animation: drift var(--dur, 40s) linear var(--delay, 0s) infinite; }
+.mRow[data-dir="right"] .mTrack { animation-direction: reverse; }
+/* Touch (or hover) a row to pause it */
+.mRow:hover .mTrack, .mRow:active .mTrack { animation-play-state: paused; }
+.mSet { display: flex; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* margin (not gap) between cards keeps the two halves exactly equal, so the loop has no jump */
+.mCard { flex: none; width: 128px; margin-right: 10px; }
+.mFrame { position: relative; display: flex; aspect-ratio: 4 / 5; border-radius: 12px; overflow: hidden; background: #2a2622; box-shadow: 0 6px 18px rgba(40, 30, 20, 0.1); }
+.mFrame .placeholder span { font-size: 26cqw; }
+.mText { position: absolute; left: 9px; right: 8px; bottom: 9px; display: flex; flex-direction: column; gap: 2px; text-align: left; color: #fff; font-family: var(--sans); }
+.mName { font-size: 11.5px; font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; }
+.mRole { font-size: 9.5px; line-height: 1.25; opacity: 0.78; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.speakersLine { margin: 24px auto 0; max-width: 32ch; font-family: var(--head); font-style: italic; font-size: 15px; line-height: 1.45; color: #6f6a5f; white-space: pre-line; text-wrap: balance; }
+.seeAll {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding: 10px 22px 10px 12px;
+    border: 1.5px solid #c9a14a;
+    border-radius: 999px;
+    background: #fff;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-synthesis: weight;
+    font-size: 15px;
+    color: var(--maroon);
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(150, 120, 80, 0.1);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.seeAll:active { transform: scale(0.98); }
+.seeAllFaces { display: flex; }
+.seeAllFaces img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; object-position: center top; border: 2px solid #fff; background: #2a2622; }
+.seeAllFaces img + img { margin-left: -8px; }
+
+/* Full-screen sheet with every card (portalled to <body>, so the page's colour variables are set again here) */
+.sheetScroll { --maroon: #7c1d1d; padding: 56px 20px 40px !important; }
+.sheetTitle { margin: 0 0 26px; text-align: center; font-family: var(--head); font-style: italic; font-weight: 400; font-size: 28px; color: #7b5a33; }
+.sheetGrid {
     --cols: 2;
     --gap-x: 14px;
     --card: calc((100% - (var(--cols) - 1) * var(--gap-x)) / var(--cols));
     display: flex;
-    gap: 20px;
-    max-width: 1010px;
-    margin: calc(var(--section) * 0.65) auto 0;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    position: relative;
-}
-.grid::-webkit-scrollbar { display: none; }
-.slide {
-    flex: 0 0 100%;
-    display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    align-content: flex-start;
     column-gap: var(--gap-x);
     row-gap: 26px;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
 }
-.speakerDots { margin-top: 22px; }
-@container practices (min-width: 640px) {
-    .grid { --cols: 3; --gap-x: 24px; flex-wrap: wrap; justify-content: center; column-gap: var(--gap-x); row-gap: 40px; overflow: visible; scroll-snap-type: none; }
-    .slide { display: contents; }
-    .speakerDots { display: none !important; }
-}
-@container practices (min-width: 849px) { .grid { --cols: 4; --gap-x: clamp(28px, 5cqw, 54px); row-gap: 44px; } }
 
 .card { width: var(--card); margin: 0; text-align: center; }
 /* Shared card: two photos in one frame. Spans two columns on phone/tablet, a little narrower on desktop */
@@ -232,5 +281,10 @@
 @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
 @media (prefers-reduced-motion: reduce) {
     .swipe svg { animation: none; }
+    /* No drifting: each row becomes a plain sideways scroll */
+    .mTrack { animation: none; }
+    .mRow { overflow-x: auto; scrollbar-width: none; padding: 0 20px; }
+    .mRow::-webkit-scrollbar { display: none; }
+    .mCopy { display: none; }
     .photoImg, .cityDisc { transition: none; }
 }

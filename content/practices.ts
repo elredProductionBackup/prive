@@ -17,6 +17,10 @@ export const COPY = {
     growthTitle: "36 Learning Experiences a year. One Focus: Growth.",
     // "\n" starts a new line on wider screens
     growthSub: "Every Practice explores the technology shaping that day’s subject -\nand how your team can use it to grow.",
+    // Phones: the line under the drifting speaker rows, and the button that opens the full list
+    speakersLine: "Professors from Columbia, LBS, Stanford & Brown, and leaders from Titan, PepsiCo & Walmart.",
+    seeAll: "See all {n} faculty", // {n} is replaced with the number of people in SPEAKERS
+    sheetTitle: "Our Faculty",
 }
 
 /* ---------- Speaker grid ----------
