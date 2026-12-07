@@ -16,7 +16,7 @@ export const COPY = {
     ],
     growthTitle: "36 Learning Experiences a year. One Focus: Growth.",
     // "\n" starts a new line on wider screens
-    growthSub: "Every Practice explores the technology shaping that day’s subject -\nand how your team can use it to grow.",
+    growthSub: "Every Practice explores the technology shaping the subject—and how it can drive revenue, efficiency and scale.",
     // Phones: the line under the drifting speaker rows, and the button that opens the full list
     speakersLine: "",
     seeAll: "See all faculty", // {n} is replaced with the number of people in SPEAKERS
