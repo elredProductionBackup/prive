@@ -99,7 +99,7 @@ export const HUDDLE_PAGE: TopicPage = {
     hero: {
         image: "https://res.cloudinary.com/dtrv7p3gg/image/upload/v1794155811/study-groups_1_mcaqst.png",
         title: "Intentionally curated small groups under Chatham House principles",
-        eyebrow: "Huddle",
+        eyebrow: "Growth Cohort",
     },
     rows: [
         {

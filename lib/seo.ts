@@ -8,7 +8,7 @@ export const SITE_NAME = "Privé"
 export const DEFAULT_DESCRIPTION = "An enterprise leadership development network that helps good teams become great ones, through year-round Practices led by leading professors, practitioners and industry experts."
 
 // Original PNG, served as-is (1200x630, ~160 KB, no transparency)
-export const DEFAULT_OG = "https://res.cloudinary.com/dtrv7p3gg/image/upload/v1794399734/OG-Prive_zivi7s.png"
+export const DEFAULT_OG = "https://res.cloudinary.com/dtrv7p3gg/image/upload/v1796388813/theprivenetwork-og_xvhwbo.png"
 
 // Descriptive name so the brand isn't confused with the TV channel or luxury labels called Privé
 export const HOME_TITLE = "Leadership Development Program | Privé Network"

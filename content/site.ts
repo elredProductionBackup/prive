@@ -4,8 +4,8 @@
 export const HERO = {
     image: "https://assets-pretest.elred.io/prive/website-images/prive-hero-climbers-roped-together.png",
     alt: "Four climbers roped together on a snowy ridge at sunrise, high above a sea of clouds",
-    title: "No One Climbs Alone", // Mencken Std, shown in capitals
-    sub: "every summit is reached as a team", // Mencken Std Head, italic
+    title: "Your Business Could Be More", // Mencken Std
+    sub: "", // optional line under the title (Mencken Std Head, italic). Leave "" for none
 }
 
 export const LOGO = { src: "/images/prive-logo.svg", width: 160, height: 55, alt: "Privé" }
@@ -19,14 +19,14 @@ export const NAV: NavItem[] = [
     { label: "Qualification & Membership", action: "modal:qualification" },
     { label: "Wider Perspective", href: "/work/wider-perspective" },
     { label: "Operating Philosophy", action: "modal:philosophy" },
-    { label: "Huddle", href: "/work/huddle" },
+    { label: "Growth Cohort", href: "/work/growth-cohort" },
     { label: "FAQ", action: "modal:faq" },
     { label: "Contact", href: "/contact" },
 ]
 
 
 export const MEMBERSHIP_NOTE =
-    "Most events will be held in Mumbai | Membership will be valid for 12 months. For example, if you join in November 2026, your membership will remain valid until the end of October 2027."
+    "Membership will be valid for 12 months. For example, if you join in December 2026, your membership will remain valid until the end of November 2027."
 
 // "Coming in 2027" box, shown under the membership note
 export const COMING = {
@@ -68,10 +68,10 @@ export const NOT_LIST = [
 ]
 
 export const NOT_NOTE =
-    "Most events will be held in Mumbai | Membership will be valid for 12 months. For example, if you join in October 2026, your membership will remain valid until the end of September 2027."
+    "Membership will be valid for 12 months. For example, if you join in December 2026, your membership will remain valid until the end of November 2027."
 
 export const AFFILIATION_NOTE =
-    "*Institution names indicate the faculty member's affiliation only. This event is independently organized and is not affiliated with, endorsed by, or sponsored by the named institutions."
+    "*Institution names indicate faculty affiliations only. Privé events are independently organised and are not affiliated with, endorsed by or sponsored by the institutions named"
 
 /* ---------- Popups ----------
    Blocks: { p } paragraph, { list } bullet list, { gap } extra space.
