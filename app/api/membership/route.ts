@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { EXPERIENCE_OPTIONS } from "@/content/membership"
+import { EXPERIENCE_OPTIONS, PLAN_OPTIONS } from "@/content/membership"
 
 // Receives "Apply for Membership" applications from app/apply-for-membership/ApplyForm.tsx and
 // saves each one to the "Apply for Membership" tab of the same Google Sheet as the invitation
@@ -47,6 +47,7 @@ export async function POST(req: Request) {
     const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown"
     if (limited(ip)) return fail("Too many attempts. Wait a few minutes and try again.", 429)
 
+    const plan = str(body.plan, 80)
     const name = str(body.name, MAX.name)
     const email = str(body.email, MAX.email)
     const phone = str(body.phone, MAX.phone)
@@ -59,6 +60,7 @@ export async function POST(req: Request) {
     const page = str(body.page, MAX.page)
 
     const digits = phone.replace(/\D/g, "")
+    if (!PLAN_OPTIONS.some((o) => o.text === plan)) return fail("Choose a membership plan.", 400)
     if (name.length < 2) return fail("Enter your full name.", 400)
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail("Enter a valid email address.", 400)
     if (!/^[+\d()\-.\s]+$/.test(phone) || digits.length < 8 || digits.length > 15) return fail("Enter a valid contact number.", 400)
@@ -88,6 +90,7 @@ export async function POST(req: Request) {
         experience,
         linkedin,
         companyWebsite,
+        plan,
         page,
         utm_source: attribution.utm_source || "",
         utm_medium: attribution.utm_medium || "",

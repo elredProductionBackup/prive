@@ -1,5 +1,7 @@
 import { CITIES, COPY, FEATURES, SPEAKERS, TIERS, type Speaker, type SpeakerCard, type TierIcon } from "@/content/practices"
 import { cld } from "@/lib/cld"
+import { PLAN_OPTIONS } from "@/content/membership"
+import PlanFocus from "./PlanFocus"
 import { rich } from "@/lib/rich"
 import FacultySheet from "./FacultySheet"
 import SwipeHint from "./SwipeHint"
@@ -196,7 +198,9 @@ export default function MainContent() {
             </ul>
 
             {/* Membership comparison: a table on tablet/desktop, swipeable cards on phones */}
-            <div className={s.compare}>
+            <div className={s.compare} data-plans="">
+                {/* Opened from the ⓘ on the apply form (/#plan-select): scrolls to that plan and highlights it */}
+                <PlanFocus focusClass={s.focus} />
                 <table className={s.table}>
                     <caption className="sr-only">Membership plans compared</caption>
                     <thead>
@@ -206,8 +210,8 @@ export default function MainContent() {
                                 <div className={s.goldBar} />
                                 <p className={s.cornerSub}>{COPY.plansSub}</p>
                             </td>
-                            {TIERS.map((t) => (
-                                <th key={t.label} scope="col">
+                            {TIERS.map((t, i) => (
+                                <th key={t.label} scope="col" data-plan-col={PLAN_OPTIONS[i].slug}>
                                     <TierGlyph icon={t.icon} />
                                     <div className={s.tierLabel}>{t.label}</div>
                                     <div className={s.goldBar} />
@@ -237,7 +241,7 @@ export default function MainContent() {
 
                 <div id="plans-track" className={s.plans} role="list" aria-label="Membership plans">
                     {TIERS.map((t, ti) => (
-                        <div key={t.label} className={s.plan} role="listitem">
+                        <div key={t.label} className={s.plan} role="listitem" data-plan-card={PLAN_OPTIONS[ti].slug}>
                             <div className={s.planHead}>
                                 <TierGlyph icon={t.icon} />
                                 <div className={s.tierLabel}>{t.label}</div>

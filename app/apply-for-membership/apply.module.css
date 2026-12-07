@@ -91,6 +91,29 @@ input.input:not(:placeholder-shown) + .label,
 .select:not([data-filled]) { color: transparent; }
 .select option { color: var(--ink); }
 .chevron { position: absolute; right: 2px; top: 33px; color: var(--gold-deep); pointer-events: none; }
+/* Long plan names end in "…" rather than running under the icons */
+.select { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Plan dropdown: ⓘ beside the chevron opens that plan in the homepage pricing table (new tab) */
+.withInfo { padding-right: 62px; }
+.withInfo + .label { max-width: calc(100% - 62px); }
+/* Once it moves up above the icons it can use the full width (it's drawn at 80% size, hence 125%) */
+.withInfo:focus + .label, .withInfo[data-filled] + .label { max-width: 125%; }
+.planInfo {
+    position: absolute;
+    right: 26px;
+    top: 26px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: var(--gold-deep);
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+.planInfo:hover { color: var(--brown); background: rgba(201, 161, 74, 0.12); }
+.planInfo:focus-visible { outline: 2px solid var(--gold-deep); outline-offset: 1px; }
 
 .error { display: block; margin-top: 7px; font-size: 13.5px; line-height: 1.4; color: var(--err); }
 

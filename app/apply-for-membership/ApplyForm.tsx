@@ -1,9 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { APPLY, EXPERIENCE_OPTIONS } from "@/content/membership"
+import { APPLY, EXPERIENCE_OPTIONS, PLAN_OPTIONS, PLAN_QUESTION, planInfoHref } from "@/content/membership"
 import { readAttribution } from "@/lib/attribution"
 import s from "./apply.module.css"
 
@@ -11,6 +11,7 @@ import s from "./apply.module.css"
 // On success it pushes `membership_application_submitted` to the GTM dataLayer (for Tag Manager / Meta).
 
 type Fields = {
+    plan: string
     name: string
     email: string
     phone: string
@@ -25,7 +26,7 @@ type Fields = {
 type Key = keyof Fields | "background"
 type Errors = Partial<Record<Key, string>>
 
-const EMPTY: Fields = { name: "", email: "", phone: "", city: "", company: "", designation: "", experience: "", linkedin: "", companyWebsite: "", website: "" }
+const EMPTY: Fields = { plan: "", name: "", email: "", phone: "", city: "", company: "", designation: "", experience: "", linkedin: "", companyWebsite: "", website: "" }
 
 // LinkedIn link, written any way people usually do: linkedin.com/in/name, www.linkedin.com/…,
 // in.linkedin.com/…, https://…, or a lnkd.in short link. No https or exact format needed.
@@ -34,6 +35,7 @@ const isLinkedIn = (v: string) => /linkedin\.com|lnkd\.in/i.test(v)
 // Order matters: the first field with an error gets focus
 function validate(f: Fields): Errors {
     const e: Errors = {}
+    if (!PLAN_OPTIONS.some((o) => o.text === f.plan)) e.plan = "Choose a membership plan."
     if (f.name.trim().length < 2) e.name = "Enter your full name."
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) e.email = "Enter a valid email address."
     const digits = f.phone.replace(/\D/g, "")
@@ -99,6 +101,13 @@ export default function ApplyForm() {
     const formRef = useRef<HTMLFormElement>(null)
     const cardRef = useRef<HTMLDivElement>(null)
 
+    // Arriving from a plan's button in the pricing table (?plan=small-teams): that plan is already chosen
+    useEffect(() => {
+        const slug = new URLSearchParams(window.location.search).get("plan")
+        const match = PLAN_OPTIONS.find((o) => o.slug === slug)
+        if (match) setF((p) => (p.plan ? p : { ...p, plan: match.text }))
+    }, [])
+
     const set = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
         const v = e.target.value
         setF((p) => ({ ...p, [k]: v }))
@@ -126,6 +135,7 @@ export default function ApplyForm() {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
+                    plan: f.plan,
                     name: f.name.trim(),
                     email: f.email.trim(),
                     phone: f.phone.trim(),
@@ -170,12 +180,59 @@ export default function ApplyForm() {
         )
 
     const sending = status === "sending"
+    const chosen = PLAN_OPTIONS.find((o) => o.text === f.plan)
 
     return (
         <div ref={cardRef} className={s.card}>
             <h2 className={s.cardTitle}>{APPLY.formTitle}</h2>
             <form ref={formRef} onSubmit={submit} noValidate className={s.form}>
                 <div className={s.grid}>
+                    <div className={`${s.field} ${s.wide}`}>
+                        <select
+                            id="apply-plan"
+                            className={`${s.input} ${s.select} ${s.withInfo}`}
+                            data-filled={f.plan ? "" : undefined}
+                            value={f.plan}
+                            onChange={set("plan")}
+                            aria-invalid={!!errors.plan}
+                            aria-required
+                            aria-describedby={errors.plan ? "apply-plan-error" : undefined}
+                        >
+                            <option value="" disabled hidden />
+                            {PLAN_OPTIONS.map((o) => (
+                                <option key={o.slug} value={o.text}>
+                                    {o.text}
+                                </option>
+                            ))}
+                        </select>
+                        <label htmlFor="apply-plan" className={s.label}>
+                            {PLAN_QUESTION}*
+                        </label>
+                        {/* New tab, so a half-filled form isn't lost */}
+                        <a
+                            href={planInfoHref(chosen?.slug)}
+                            target="_blank"
+                            rel="noopener"
+                            className={s.planInfo}
+                            aria-label={chosen ? `See what the ${chosen.label} plan includes (opens in a new tab)` : "Compare the membership plans (opens in a new tab)"}
+                            title={chosen ? `See what ${chosen.label} includes` : "Compare the plans"}
+                        >
+                            <svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden>
+                                <circle cx="10" cy="10" r="8.25" stroke="currentColor" strokeWidth="1.5" />
+                                <path d="M10 9v5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                                <circle cx="10" cy="6.2" r="1.05" fill="currentColor" />
+                            </svg>
+                        </a>
+                        <svg className={s.chevron} width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+                            <path d="m3 5 4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        {errors.plan && (
+                            <span id="apply-plan-error" className={s.error}>
+                                {errors.plan}
+                            </span>
+                        )}
+                    </div>
+
                     <TextField id="name" label="Full Name" required type="text" autoComplete="name" maxLength={120} value={f.name} onChange={set("name")} error={errors.name} />
                     <TextField id="email" label="Email" required type="email" inputMode="email" autoComplete="email" maxLength={200} value={f.email} onChange={set("email")} error={errors.email} />
                     <TextField id="phone" label="Contact Number" required type="tel" inputMode="tel" autoComplete="tel" maxLength={25} value={f.phone} onChange={set("phone")} error={errors.phone} />

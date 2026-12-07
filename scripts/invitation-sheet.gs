@@ -13,6 +13,8 @@
  *
  * "Apply for Membership" (website sends form: "membership"):
  *   • adds a row to the "Apply for Membership" tab only, with its own columns
+ *   • "Membership plan" (right after Company website) = the plan they chose: Select, Delegate,
+ *     Small Teams or Enterprise, with its price. Required on the form.
  *   • never touches "All requests", the event tabs or the Summary
  *
  * Setup (about 5 minutes):
@@ -29,8 +31,10 @@
  *       INVITATION_WEBHOOK_SECRET = <the same SECRET as below>
  *     then redeploy the site.
  *
- * After pasting this version: run "setup" once. It inserts the Designation column after Company
- * in every existing tab (older rows get it blank), then redeploy (see "Editing this script" below).
+ * After pasting this version: run "setup" once. It inserts the "Membership plan" column after
+ * Company website in the "Apply for Membership" tab (older rows get it blank), and the Designation
+ * column after Company in any event tab that doesn't have it yet. Then redeploy with a NEW VERSION
+ * (see "Editing this script" below), or the website's plan answers are not saved.
  *
  * Summary updating by itself when rows are deleted needs a trigger: run "setup" once more
  * after pasting a new version of this script (safe to re-run, it never adds a trigger twice).
@@ -77,7 +81,9 @@ const HEADERS = COLUMNS.map((c) => c[1])
 const CITY_HEADERS = HEADERS.filter((h) => h !== "Designation") // order used before Designation was added
 const OLD_HEADERS = CITY_HEADERS.filter((h) => h !== "City") // order used before City went after Phone
 
-// Apply for Membership: its own tab, its own columns. New columns go at the end only.
+// Apply for Membership: its own tab, its own columns. Do not reorder or rename.
+// (Membership plan was added after Company website in Dec 2026; placePlan() inserts that column
+//  into the existing tab so older rows stay lined up.)
 const MEMBERSHIP_COLUMNS = [
   ["submittedAt", "Submitted at"],
   ["name", "Full name"],
@@ -89,6 +95,7 @@ const MEMBERSHIP_COLUMNS = [
   ["experience", "Years of experience"],
   ["linkedin", "LinkedIn profile"],
   ["companyWebsite", "Company website"],
+  ["plan", "Membership plan"],
   ["utm_source", "utm_source"],
   ["utm_medium", "utm_medium"],
   ["utm_campaign", "utm_campaign"],
@@ -101,6 +108,7 @@ const MEMBERSHIP_COLUMNS = [
   ["page", "Page"],
 ]
 const MEMBERSHIP_HEADERS = MEMBERSHIP_COLUMNS.map((c) => c[1])
+const OLD_MEMBERSHIP_HEADERS = MEMBERSHIP_HEADERS.filter((h) => h !== "Membership plan") // order used before the plan was added
 
 function doPost(e) {
   const lock = LockService.getScriptLock()
@@ -150,7 +158,7 @@ function setup() {
   tab(ss, ALL_TAB)
   tab(ss, MEMBERSHIP_TAB, MEMBERSHIP_HEADERS)
   ss.getSheets().forEach(restoreHeader) // put back any deleted header rows
-  ss.getSheets().forEach(placeColumns) // City after Phone, Designation after Company, in every event tab
+  ss.getSheets().forEach(placeColumns) // City after Phone, Designation after Company, Membership plan after Company website
   writeSummary(ss)
   // Rebuild the Summary whenever rows are deleted or cells edited by hand
   const has = ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === "refreshSummary")
@@ -182,7 +190,7 @@ function testMembershipRow() {
         secret: SECRET, form: "membership", submittedAt: new Date().toISOString(),
         name: "TEST — delete me", email: "test@example.com", phone: "+91 98765 43210", city: "Mumbai",
         company: "Test Co", designation: "Director", experience: "10 to 15 years",
-        linkedin: "linkedin.com/in/test", companyWebsite: "test.com",
+        linkedin: "linkedin.com/in/test", companyWebsite: "test.com", plan: "Small Teams – ₹12 lacs",
       }),
     },
   })
@@ -205,6 +213,7 @@ function tab(ss, name, headers) {
     placeColumns(sh) // older tab: insert City / Designation before writing a row
   } else {
     restoreHeader(sh)
+    placePlan(sh) // older "Apply for Membership" tab: insert Membership plan before writing a row
   }
   return sh
 }
@@ -248,10 +257,25 @@ function placeDesignation(sh) {
   sh.getRange(1, 9).setValue("Designation")
 }
 
-// Brings an older event tab up to the current column order
+// Membership plan sits right after Company website (column K) in the "Apply for Membership" tab,
+// in the same order as the form. A tab made before that gets an empty column inserted there,
+// so its old rows stay lined up.
+function placePlan(sh) {
+  const width = sh.getLastColumn()
+  if (width < 10) return
+  const head = sh.getRange(1, 1, 1, width).getValues()[0].map(String)
+  if (head[0] !== MEMBERSHIP_HEADERS[0] || head[1] !== MEMBERSHIP_HEADERS[1]) return // not the membership tab
+  if (head[10] === "Membership plan") return // already in place
+  if (head[9] !== "Company website") return // unknown layout: leave it alone
+  sh.insertColumnAfter(10) // takes the header formatting of Company website
+  sh.getRange(1, 11).setValue("Membership plan")
+}
+
+// Brings an older tab up to the current column order (each step only touches the tabs it is for)
 function placeColumns(sh) {
   placeCity(sh)
   placeDesignation(sh)
+  placePlan(sh)
 }
 
 function eventTabName(data) {
@@ -293,7 +317,10 @@ function restoreHeader(sh) {
 
   let headers
   if (name === MEMBERSHIP_TAB) {
-    headers = MEMBERSHIP_HEADERS
+    // Rows saved since the plan was added have it in column K ("Small Teams – ₹12 lacs");
+    // older rows have utm_source there
+    const hasPlan = rows.some((r) => /₹|\blacs\b/i.test(String(r[10] == null ? "" : r[10])))
+    headers = hasPlan ? MEMBERSHIP_HEADERS : OLD_MEMBERSHIP_HEADERS
   } else {
     // Only tabs this script made: "All requests", or a tab named after the event in its rows
     if (name !== ALL_TAB && name !== eventTabName({ event: rows[0][1] })) return false
@@ -319,7 +346,7 @@ function restoreHeader(sh) {
   if (!cleared) sh.getRange(2, 1, 1, sh.getMaxColumns()).setFontWeight("normal").setBackground(null)
   sh.getRange(2, 1, sh.getMaxRows() - 1, 1).setNumberFormat("dd mmm yyyy, hh:mm")
   sh.setFrozenRows(1)
-  if (headers !== MEMBERSHIP_HEADERS) placeColumns(sh)
+  placeColumns(sh) // older layouts: insert the newer columns where they belong
   return true
 }
 
