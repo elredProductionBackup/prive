@@ -21,6 +21,9 @@ export const COPY = {
     speakersLine: "",
     seeAll: "See all faculty", // {n} is replaced with the number of people in SPEAKERS
     sheetTitle: "Our Faculty",
+    // Top-left corner of the plans table (tablet/desktop), above the feature names
+    plansTitle: "Membership Plans",
+    plansSub: "Compare what each plan includes. Every membership runs for 12 months.",
 }
 
 /* ---------- Speaker grid ----------

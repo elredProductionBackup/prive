@@ -199,6 +199,11 @@
 .table th, .table td { padding: 0; font-weight: inherit; vertical-align: middle; }
 .table thead th { padding: 0 14px 28px; vertical-align: top; text-align: center; }
 .table thead td { width: 24%; }
+/* Top-left corner: the table's own title, so the column above the feature names isn't empty */
+.table .corner { padding: 0 18px 30px; vertical-align: middle; text-align: left; }
+.cornerTitle { font-family: var(--head); font-style: italic; font-weight: 400; font-size: 30px; line-height: 1.12; color: var(--brown); text-wrap: balance; }
+.corner .goldBar { margin: 14px 0 14px; }
+.cornerSub { margin: 0; max-width: 210px; font-family: var(--sans); font-size: 13px; line-height: 1.5; color: #4f4b45; }
 /* Thin gold lines between the plan columns */
 .table thead th + th, .table tbody td + td { border-left: 1px solid rgba(201, 161, 74, 0.28); }
 .table tbody th { padding: 22px 18px; text-align: left; }
@@ -220,6 +225,9 @@
     .tick { width: 26px; height: 26px; }
     .payUse { font-size: 14px; }
     .table tbody th { padding: 18px 12px; }
+    .cornerTitle { font-size: 22px; }
+    .cornerSub { font-size: 11.5px; }
+    .table .corner { padding: 0 12px 24px; }
 }
 @container practices (min-width: 849px) {
     .table thead th { padding: 0 14px 30px; }
@@ -233,6 +241,9 @@
     .tick { width: 30px; height: 30px; }
     .payUse { font-size: 17px; }
     .table tbody th { padding: 22px 18px; }
+    .cornerTitle { font-size: clamp(26px, 3.4cqw, 34px); }
+    .cornerSub { font-size: 13px; }
+    .table .corner { padding: 0 18px 30px; }
 }
 
 /* ---- Phones: one swipeable card per plan, the next one peeking in ---- */

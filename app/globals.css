@@ -207,6 +207,20 @@ html { scroll-padding-top: 84px; }
 :root { --peek: min(42svh, calc(100svh - 340px)); }
 /* Desktop and tablet: just a thin strip of the page */
 @media (min-width: 641px) { :root { --peek: clamp(64px, 9svh, 96px); } }
+/* Desktop: a wide banner rather than a full screen. The page comes up far enough that
+   "Why join Privé?" sits in view under the image on first load. */
+@media (min-width: 1024px) {
+    :root { --peek: clamp(220px, 27svh, 300px); }
+    /* Fit the photo to the visible banner (not the part the page covers) and keep its bottom
+       in view, where the climbers are on the ridge. The crop comes off the sky instead.
+       To move the photo: change --hero-focus (first value = left/right, second = up/down; 100% = bottom). */
+    .hero { --hero-focus: 50% 70%; }
+    .hero-media, .hero-overlay { bottom: auto; height: calc(100% - var(--peek)); }
+    .hero-media { transform-origin: 50% 100%; }
+    .hero-media img { object-position: var(--hero-focus); }
+    /* Lighter at the bottom so the climbers aren't lost in shadow; still dark enough up top for the headline */
+    .hero-overlay { background: linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.3) 45%, rgba(0, 0, 0, 0.22) 100%); }
+}
 .page {
     position: relative;
     z-index: 2;

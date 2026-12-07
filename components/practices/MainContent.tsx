@@ -201,7 +201,11 @@ export default function MainContent() {
                     <caption className="sr-only">Membership plans compared</caption>
                     <thead>
                         <tr>
-                            <td />
+                            <td className={s.corner}>
+                                <div className={s.cornerTitle}>{COPY.plansTitle}</div>
+                                <div className={s.goldBar} />
+                                <p className={s.cornerSub}>{COPY.plansSub}</p>
+                            </td>
                             {TIERS.map((t) => (
                                 <th key={t.label} scope="col">
                                     <TierGlyph icon={t.icon} />
