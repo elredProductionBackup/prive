@@ -28,9 +28,14 @@ type Errors = Partial<Record<Key, string>>
 
 const EMPTY: Fields = { plan: "", name: "", email: "", phone: "", city: "", company: "", designation: "", experience: "", linkedin: "", companyWebsite: "", website: "" }
 
-// LinkedIn link, written any way people usually do: linkedin.com/in/name, www.linkedin.com/…,
-// in.linkedin.com/…, https://…, or a lnkd.in short link. No https or exact format needed.
-const isLinkedIn = (v: string) => /linkedin\.com|lnkd\.in/i.test(v)
+// Links are accepted the way people type them: http(s):// and www. are optional,
+// so "elred.io", "www.xyz.in" and "https://xyz.co.in/about" all pass, but plain text doesn't.
+
+// LinkedIn link: linkedin.com/in/name, www.linkedin.com/…, in.linkedin.com/…, https://…, or a lnkd.in short link
+const isLinkedIn = (v: string) => /^(https?:\/\/)?([a-z0-9-]+\.)*(linkedin\.com|lnkd\.in)(\/\S*)?$/i.test(v.trim())
+
+// Any website: one or more name parts, then a 2+ letter ending (.io, .in, .com, .co.in …), optional path
+const isWebsite = (v: string) => /^(https?:\/\/)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(:\d+)?([/?#]\S*)?$/i.test(v.trim())
 
 // Order matters: the first field with an error gets focus
 function validate(f: Fields): Errors {
@@ -44,8 +49,11 @@ function validate(f: Fields): Errors {
     if (f.company.trim().length < 2) e.company = "Enter your company name."
     if (f.designation.trim().length < 2) e.designation = "Enter your designation."
     if (!f.experience) e.experience = "Choose your years of experience."
-    if (f.linkedin.trim() && !isLinkedIn(f.linkedin)) e.linkedin = "Enter a LinkedIn link, like linkedin.com/in/yourname."
-    else if (!f.linkedin.trim() && !f.companyWebsite.trim()) e.background = "Add your LinkedIn profile or your company website."
+    const linkedin = f.linkedin.trim()
+    const site = f.companyWebsite.trim()
+    if (linkedin && !isLinkedIn(linkedin)) e.linkedin = "Enter a LinkedIn link, like linkedin.com/in/yourname."
+    if (site && !isWebsite(site)) e.companyWebsite = "Enter a website link, like yourcompany.com."
+    if (!linkedin && !site) e.background = "Add your LinkedIn profile or your company website."
     return e
 }
 
@@ -277,7 +285,7 @@ export default function ApplyForm() {
                     <div className={s.grid}>
                         {/* Plain text on purpose: links are accepted as typed, no format check */}
                         <TextField id="linkedin" label="LinkedIn Profile" type="text" inputMode="url" autoComplete="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={300} value={f.linkedin} onChange={set("linkedin")} error={errors.linkedin} aria-invalid={!!(errors.linkedin || errors.background)} />
-                        <TextField id="companyWebsite" label="Company Website" type="text" inputMode="url" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={300} value={f.companyWebsite} onChange={set("companyWebsite")} aria-invalid={!!errors.background} />
+                        <TextField id="companyWebsite" label="Company Website" type="text" inputMode="url" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={300} value={f.companyWebsite} onChange={set("companyWebsite")} error={errors.companyWebsite} aria-invalid={!!(errors.companyWebsite || errors.background)} />
                     </div>
                     {errors.background && (
                         <span id="apply-background-error" className={s.error}>
