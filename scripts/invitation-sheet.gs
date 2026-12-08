@@ -10,13 +10,13 @@
  *   • "City" (right after Phone, same order as the form) = the city they picked for events in
  *     2+ cities (Navin, Oded, Danny…), blank otherwise
  *   • "Designation" (right after Company, same order as the form). Required on the form.
- *   • "Company turnover" (right after Designation, same order as the form): Under ₹5 crore,
- *     ₹5 – 25 crore, ₹25 – 100 crore or Above ₹100 crore. Required on the form.
  *
  * "Apply for Membership" (website sends form: "membership"):
  *   • adds a row to the "Apply for Membership" tab only, with its own columns
  *   • "Membership plan" (right after Company website) = the plan they chose: Select, Delegate,
  *     Small Teams or Enterprise, with its price. Required on the form.
+ *   • "Company turnover" (right after Membership plan) = Under ₹5 crore, ₹5 – 25 crore,
+ *     ₹25 – 100 crore or Above ₹100 crore. Required on the form.
  *   • never touches "All requests", the event tabs or the Summary
  *
  * Setup (about 5 minutes):
@@ -34,10 +34,12 @@
  *     then redeploy the site.
  *
  * After pasting this version: run "setup" once. It inserts the "Membership plan" column after
- * Company website in the "Apply for Membership" tab (older rows get it blank), the Designation
- * column after Company and the Company turnover column after Designation in any event tab that
- * doesn't have them yet (older rows get them blank). Then redeploy with a NEW VERSION
- * (see "Editing this script" below), or the website's new answers (plan, turnover) are not saved.
+ * Company website and the "Company turnover" column after Membership plan in the "Apply for
+ * Membership" tab (older rows get them blank), and the Designation column after Company in any
+ * event tab that doesn't have it yet. Event tabs never have a turnover column: if a short-lived
+ * earlier version added one, setup takes it out (any answers in it are kept at the far right as
+ * "Company turnover (old)"). Then redeploy with a NEW VERSION (see "Editing this script" below),
+ * or the website's plan and turnover answers are not saved.
  *
  * Summary updating by itself when rows are deleted needs a trigger: run "setup" once more
  * after pasting a new version of this script (safe to re-run, it never adds a trigger twice).
@@ -56,8 +58,7 @@ const MEMBERSHIP_TAB = "Apply for Membership"
 // I am Interested: [key sent by the website, column header in the sheet]
 // Do not reorder or rename: existing rows in every event tab follow this exact order.
 // (City was added after Phone in Dec 2026; placeCity() inserts that column into older tabs.
-//  Designation was added after Company in Dec 2026; placeDesignation() does the same for it.
-//  Company turnover was added after Designation in Dec 2026; placeTurnover() does the same for it.)
+//  Designation was added after Company in Dec 2026; placeDesignation() does the same for it.)
 const COLUMNS = [
   ["submittedAt", "Submitted at"],
   ["event", "Event"],
@@ -68,7 +69,6 @@ const COLUMNS = [
   ["city", "City"],
   ["company", "Company"],
   ["designation", "Designation"],
-  ["turnover", "Company turnover"],
   ["notes", "Notes"],
   ["utm_source", "utm_source"],
   ["utm_medium", "utm_medium"],
@@ -83,13 +83,13 @@ const COLUMNS = [
   ["eventId", "Event ID"],
 ]
 const HEADERS = COLUMNS.map((c) => c[1])
-const DESIGNATION_HEADERS = HEADERS.filter((h) => h !== "Company turnover") // order used before Company turnover was added
-const CITY_HEADERS = DESIGNATION_HEADERS.filter((h) => h !== "Designation") // order used before Designation was added
+const CITY_HEADERS = HEADERS.filter((h) => h !== "Designation") // order used before Designation was added
 const OLD_HEADERS = CITY_HEADERS.filter((h) => h !== "City") // order used before City went after Phone
 
 // Apply for Membership: its own tab, its own columns. Do not reorder or rename.
 // (Membership plan was added after Company website in Dec 2026; placePlan() inserts that column
-//  into the existing tab so older rows stay lined up.)
+//  into the existing tab so older rows stay lined up. Company turnover was added after Membership
+//  plan in Dec 2026; placeMembershipTurnover() does the same for it.)
 const MEMBERSHIP_COLUMNS = [
   ["submittedAt", "Submitted at"],
   ["name", "Full name"],
@@ -102,6 +102,7 @@ const MEMBERSHIP_COLUMNS = [
   ["linkedin", "LinkedIn profile"],
   ["companyWebsite", "Company website"],
   ["plan", "Membership plan"],
+  ["turnover", "Company turnover"],
   ["utm_source", "utm_source"],
   ["utm_medium", "utm_medium"],
   ["utm_campaign", "utm_campaign"],
@@ -114,7 +115,10 @@ const MEMBERSHIP_COLUMNS = [
   ["page", "Page"],
 ]
 const MEMBERSHIP_HEADERS = MEMBERSHIP_COLUMNS.map((c) => c[1])
-const OLD_MEMBERSHIP_HEADERS = MEMBERSHIP_HEADERS.filter((h) => h !== "Membership plan") // order used before the plan was added
+const PLAN_MEMBERSHIP_HEADERS = MEMBERSHIP_HEADERS.filter((h) => h !== "Company turnover") // order used before turnover was added
+const OLD_MEMBERSHIP_HEADERS = PLAN_MEMBERSHIP_HEADERS.filter((h) => h !== "Membership plan") // order used before the plan was added
+// Event tabs briefly had "Company turnover" after Designation; dropEventTurnover() takes it out
+const EVENT_TURNOVER_HEADERS = HEADERS.slice(0, 9).concat(["Company turnover"], HEADERS.slice(9))
 
 function doPost(e) {
   const lock = LockService.getScriptLock()
@@ -164,7 +168,7 @@ function setup() {
   tab(ss, ALL_TAB)
   tab(ss, MEMBERSHIP_TAB, MEMBERSHIP_HEADERS)
   ss.getSheets().forEach(restoreHeader) // put back any deleted header rows
-  ss.getSheets().forEach(placeColumns) // City after Phone, Designation after Company, Company turnover after Designation, Membership plan after Company website
+  ss.getSheets().forEach(placeColumns) // City after Phone, Designation after Company, Membership plan after Company website, Company turnover after Membership plan
   writeSummary(ss)
   // Rebuild the Summary whenever rows are deleted or cells edited by hand
   const has = ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === "refreshSummary")
@@ -181,7 +185,7 @@ function testRow() {
         secret: SECRET, submittedAt: new Date().toISOString(), eventId: "test-event",
         event: "TEST — delete me", dates: "1st January", name: "Test Person",
         email: "test@example.com", phone: "+91 98765 43210", company: "Test Co", notes: "Testing",
-        city: "Mumbai", designation: "Director", turnover: "₹25 – 100 crore",
+        city: "Mumbai", designation: "Director",
       }),
     },
   })
@@ -197,6 +201,7 @@ function testMembershipRow() {
         name: "TEST — delete me", email: "test@example.com", phone: "+91 98765 43210", city: "Mumbai",
         company: "Test Co", designation: "Director", experience: "10 to 15 years",
         linkedin: "linkedin.com/in/test", companyWebsite: "test.com", plan: "Small Teams – ₹12 lacs",
+        turnover: "₹25 – 100 crore",
       }),
     },
   })
@@ -216,10 +221,11 @@ function tab(ss, name, headers) {
     sh.setColumnWidths(1, 8, 170)
   } else if (headers === HEADERS) {
     restoreHeader(sh) // header row deleted by hand: put it back first
-    placeColumns(sh) // older tab: insert City / Designation / Company turnover before writing a row
+    placeColumns(sh) // older tab: insert City / Designation before writing a row
   } else {
     restoreHeader(sh)
-    placePlan(sh) // older "Apply for Membership" tab: insert Membership plan before writing a row
+    placePlan(sh) // older "Apply for Membership" tab: insert Membership plan
+    placeMembershipTurnover(sh) // ...and Company turnover, before writing a row
   }
   return sh
 }
@@ -263,20 +269,6 @@ function placeDesignation(sh) {
   sh.getRange(1, 9).setValue("Designation")
 }
 
-// Company turnover sits right after Designation (column J), in the same order as the form. Tabs
-// made before that get an empty Company turnover column inserted there, so their old rows stay
-// lined up. Runs after placeDesignation(), which puts Designation in column I.
-function placeTurnover(sh) {
-  const width = sh.getLastColumn()
-  if (width < 9) return
-  const head = sh.getRange(1, 1, 1, width).getValues()[0].map(String)
-  if (head[0] !== HEADERS[0] || head[1] !== HEADERS[1]) return // not an event tab
-  if (head[9] === "Company turnover") return // already in place
-  if (head[7] !== "Company" || head[8] !== "Designation") return // unknown layout: leave it alone
-  sh.insertColumnAfter(9) // takes the header formatting of Designation
-  sh.getRange(1, 10).setValue("Company turnover")
-}
-
 // Membership plan sits right after Company website (column K) in the "Apply for Membership" tab,
 // in the same order as the form. A tab made before that gets an empty column inserted there,
 // so its old rows stay lined up.
@@ -291,12 +283,48 @@ function placePlan(sh) {
   sh.getRange(1, 11).setValue("Membership plan")
 }
 
+// Company turnover sits right after Membership plan (column L) in the "Apply for Membership" tab.
+// A tab made before that gets an empty column inserted there, so its old rows stay lined up.
+// Runs after placePlan(), which puts Membership plan in column K.
+function placeMembershipTurnover(sh) {
+  const width = sh.getLastColumn()
+  if (width < 11) return
+  const head = sh.getRange(1, 1, 1, width).getValues()[0].map(String)
+  if (head[0] !== MEMBERSHIP_HEADERS[0] || head[1] !== MEMBERSHIP_HEADERS[1]) return // not the membership tab
+  if (head[11] === "Company turnover") return // already in place
+  if (head[10] !== "Membership plan") return // unknown layout: leave it alone
+  sh.insertColumnAfter(11) // takes the header formatting of Membership plan
+  sh.getRange(1, 12).setValue("Company turnover")
+}
+
+// Event tabs have no turnover column. A short-lived earlier version put "Company turnover" after
+// Designation (column J); this takes it out so new rows line up again. Any answers already in it
+// are kept, moved to the far right as "Company turnover (old)".
+function dropEventTurnover(sh) {
+  const width = sh.getLastColumn()
+  if (width < 10) return
+  const head = sh.getRange(1, 1, 1, width).getValues()[0].map(String)
+  if (head[0] !== HEADERS[0] || head[1] !== HEADERS[1]) return // not an event tab
+  if (head[8] !== "Designation" || head[9] !== "Company turnover") return // nothing to take out
+  const n = sh.getLastRow() - 1
+  if (n > 0) {
+    const vals = sh.getRange(2, 10, n, 1).getValues()
+    if (vals.some((r) => String(r[0]).trim() !== "")) {
+      const end = width + 1
+      sh.getRange(1, end).setValue("Company turnover (old)").setFontWeight("bold").setBackground("#F3EEE7")
+      sh.getRange(2, end, n, 1).setValues(vals)
+    }
+  }
+  sh.deleteColumn(10)
+}
+
 // Brings an older tab up to the current column order (each step only touches the tabs it is for)
 function placeColumns(sh) {
   placeCity(sh)
   placeDesignation(sh)
-  placeTurnover(sh)
+  dropEventTurnover(sh)
   placePlan(sh)
+  placeMembershipTurnover(sh)
 }
 
 function eventTabName(data) {
@@ -325,7 +353,7 @@ function fixHeaders() {
 
 // A tab whose header row was deleted (row 1 is now a request) or cleared (row 1 is empty):
 // works out which column order its rows use, puts the matching header in row 1, then
-// placeColumns() moves City / Designation / Company turnover into place if needed. Returns true when it fixed something.
+// placeColumns() moves City / Designation / Membership plan / Company turnover into place if needed. Returns true when it fixed something.
 function restoreHeader(sh) {
   const name = sh.getName()
   if (name === SUMMARY_TAB || sh.getLastRow() === 0) return false
@@ -341,18 +369,21 @@ function restoreHeader(sh) {
     // Rows saved since the plan was added have it in column K ("Small Teams – ₹12 lacs");
     // older rows have utm_source there
     const hasPlan = rows.some((r) => /₹|\blacs\b/i.test(String(r[10] == null ? "" : r[10])))
-    headers = hasPlan ? MEMBERSHIP_HEADERS : OLD_MEMBERSHIP_HEADERS
+    // Rows saved since turnover was added have it in column L ("₹25 – 100 crore")
+    const hasTurnover = rows.some((r) => /\bcrore\b/i.test(String(r[11] == null ? "" : r[11])))
+    headers = hasTurnover ? MEMBERSHIP_HEADERS : hasPlan ? PLAN_MEMBERSHIP_HEADERS : OLD_MEMBERSHIP_HEADERS
   } else {
     // Only tabs this script made: "All requests", or a tab named after the event in its rows
     if (name !== ALL_TAB && name !== eventTabName({ event: rows[0][1] })) return false
     // Event ID ("seeing-past-the-order") is column S in the oldest order, T once City went after
-    // Phone, U once Designation followed Company, and V now that Company turnover follows Designation
+    // Phone, and U now that Designation follows Company
     const slug = (c) => rows.filter((r) => /^[a-z0-9]+(-[a-z0-9]+)+$/.test(String(r[c] || "").trim())).length
+    // (V while event tabs briefly had Company turnover after Designation)
     const s18 = slug(18), s19 = slug(19), s20 = slug(20), s21 = slug(21)
     if (s21 > s20 && s21 > s19 && s21 > s18) {
-      headers = HEADERS
+      headers = EVENT_TURNOVER_HEADERS.slice() // placeColumns() then takes the turnover column out
     } else if (s20 > s19 && s20 > s18) {
-      headers = DESIGNATION_HEADERS.slice()
+      headers = HEADERS
     } else if (s19 > s18) {
       headers = CITY_HEADERS.slice()
     } else {

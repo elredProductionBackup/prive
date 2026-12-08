@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { EXPERIENCE_OPTIONS, PLAN_OPTIONS } from "@/content/membership"
+import { TURNOVER } from "@/content/turnover"
 
 // Receives "Apply for Membership" applications from app/apply-for-membership/ApplyForm.tsx and
 // saves each one to the "Apply for Membership" tab of the same Google Sheet as the invitation
@@ -54,6 +55,7 @@ export async function POST(req: Request) {
     const city = str(body.city, MAX.city)
     const company = str(body.company, MAX.company)
     const designation = str(body.designation, MAX.designation)
+    const turnover = str(body.turnover, 40)
     const experience = str(body.experience, 60)
     const linkedin = str(body.linkedin, MAX.link)
     const companyWebsite = str(body.companyWebsite, MAX.link)
@@ -67,6 +69,7 @@ export async function POST(req: Request) {
     if (city.length < 2) return fail("Enter your city.", 400)
     if (company.length < 2) return fail("Enter your company name.", 400)
     if (designation.length < 2) return fail("Enter your designation.", 400)
+    if (!TURNOVER.options.includes(turnover)) return fail(TURNOVER.error, 400)
     if (!EXPERIENCE_OPTIONS.includes(experience)) return fail("Choose your years of experience.", 400)
     if (linkedin && !/linkedin\.com|lnkd\.in/i.test(linkedin)) return fail("Enter a LinkedIn link, like linkedin.com/in/yourname.", 400)
     if (!linkedin && !companyWebsite) return fail("Add your LinkedIn profile or your company website.", 400)
@@ -91,6 +94,7 @@ export async function POST(req: Request) {
         linkedin,
         companyWebsite,
         plan,
+        turnover,
         page,
         utm_source: attribution.utm_source || "",
         utm_medium: attribution.utm_medium || "",

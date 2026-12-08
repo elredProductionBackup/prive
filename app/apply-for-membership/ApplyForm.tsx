@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { APPLY, EXPERIENCE_OPTIONS, PLAN_OPTIONS, PLAN_QUESTION, planInfoHref } from "@/content/membership"
 import { readAttribution } from "@/lib/attribution"
+import { TURNOVER } from "@/content/turnover"
 import s from "./apply.module.css"
 
 // Sends to /api/membership, which saves it to the "Apply for Membership" tab of the Google Sheet.
@@ -18,6 +19,7 @@ type Fields = {
     city: string
     company: string
     designation: string
+    turnover: string
     experience: string
     linkedin: string
     companyWebsite: string
@@ -26,7 +28,7 @@ type Fields = {
 type Key = keyof Fields | "background"
 type Errors = Partial<Record<Key, string>>
 
-const EMPTY: Fields = { plan: "", name: "", email: "", phone: "", city: "", company: "", designation: "", experience: "", linkedin: "", companyWebsite: "", website: "" }
+const EMPTY: Fields = { plan: "", name: "", email: "", phone: "", city: "", company: "", designation: "", turnover: "", experience: "", linkedin: "", companyWebsite: "", website: "" }
 
 // Links are accepted the way people type them: http(s):// and www. are optional,
 // so "elred.io", "www.xyz.in" and "https://xyz.co.in/about" all pass, but plain text doesn't.
@@ -48,6 +50,7 @@ function validate(f: Fields): Errors {
     if (f.city.trim().length < 2) e.city = "Enter your city."
     if (f.company.trim().length < 2) e.company = "Enter your company name."
     if (f.designation.trim().length < 2) e.designation = "Enter your designation."
+    if (!TURNOVER.options.includes(f.turnover)) e.turnover = TURNOVER.error
     if (!f.experience) e.experience = "Choose your years of experience."
     const linkedin = f.linkedin.trim()
     const site = f.companyWebsite.trim()
@@ -150,6 +153,7 @@ export default function ApplyForm() {
                     city: f.city.trim(),
                     company: f.company.trim(),
                     designation: f.designation.trim(),
+                    turnover: f.turnover,
                     experience: f.experience,
                     linkedin: f.linkedin.trim(),
                     companyWebsite: f.companyWebsite.trim(),
@@ -247,6 +251,37 @@ export default function ApplyForm() {
                     <TextField id="city" label="City" required type="text" autoComplete="address-level2" maxLength={80} value={f.city} onChange={set("city")} error={errors.city} />
                     <TextField id="company" label="Company Name" required type="text" autoComplete="organization" maxLength={160} value={f.company} onChange={set("company")} error={errors.company} />
                     <TextField id="designation" label="Your Designation" required type="text" autoComplete="organization-title" maxLength={120} value={f.designation} onChange={set("designation")} error={errors.designation} />
+
+                    <div className={`${s.field} ${s.wide}`}>
+                        <select
+                            id="apply-turnover"
+                            className={`${s.input} ${s.select}`}
+                            data-filled={f.turnover ? "" : undefined}
+                            value={f.turnover}
+                            onChange={set("turnover")}
+                            aria-invalid={!!errors.turnover}
+                            aria-required
+                            aria-describedby={errors.turnover ? "apply-turnover-error" : undefined}
+                        >
+                            <option value="" disabled hidden />
+                            {TURNOVER.options.map((o) => (
+                                <option key={o} value={o}>
+                                    {o}
+                                </option>
+                            ))}
+                        </select>
+                        <label htmlFor="apply-turnover" className={s.label}>
+                            {TURNOVER.label}*
+                        </label>
+                        <svg className={s.chevron} width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
+                            <path d="m3 5 4 4 4-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        {errors.turnover && (
+                            <span id="apply-turnover-error" className={s.error}>
+                                {errors.turnover}
+                            </span>
+                        )}
+                    </div>
 
                     <div className={`${s.field} ${s.wide}`}>
                         <select
