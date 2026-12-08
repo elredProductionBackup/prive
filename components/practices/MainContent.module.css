@@ -80,6 +80,27 @@
 .mName { font-size: 11.5px; font-weight: 600; line-height: 1.2; letter-spacing: -0.005em; }
 .mRole { font-size: 9.5px; line-height: 1.25; opacity: 0.78; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
+/* "Additional Faculty to Be Announced" — after the speakers, all screen sizes */
+.moreFaculty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: calc(var(--section) * 0.7) auto 0;
+    white-space: nowrap;
+    font-family: var(--head);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(12px, 4.4cqw, 17px);
+    line-height: 1.3;
+    color: var(--brown);
+    text-align: center;
+}
+.moreFaculty::before,
+.moreFaculty::after { content: ""; flex: 0 0 24px; height: 1px; background: #c9a14a; }
+@container practices (min-width: 640px) { .moreFaculty { font-size: 22px; gap: 18px; } .moreFaculty::before, .moreFaculty::after { flex-basis: 48px; } }
+@container practices (min-width: 849px) { .moreFaculty { font-size: 24px; } }
+
 .speakersLine { margin: 24px auto 0; max-width: 32ch; font-family: var(--head); font-style: italic; font-size: 15px; line-height: 1.45; color: #6f6a5f; white-space: pre-line; text-wrap: balance; }
 .seeAll {
     display: inline-flex;

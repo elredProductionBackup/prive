@@ -21,6 +21,8 @@ export const COPY = {
     speakersLine: "",
     seeAll: "See all faculty", // {n} is replaced with the number of people in SPEAKERS
     sheetTitle: "Our Faculty",
+    // Line shown right after the speakers (all screen sizes). Set to "" to hide it.
+    moreFaculty: "Additional Faculty to Be Announced",
     // Top-left corner of the plans table (tablet/desktop), above the feature names
     plansTitle: "Membership Plans",
     plansSub: "Compare what each plan includes. Every membership runs for 12 months.",

@@ -186,6 +186,8 @@ export default function MainContent() {
                 </FacultySheet>
             </div>
 
+            {COPY.moreFaculty && <p className={s.moreFaculty}>{COPY.moreFaculty}</p>}
+
             <ul className={s.cities} aria-label="Cities">
                 {CITIES.map((c) => (
                     <li key={c.name} className={s.city}>
