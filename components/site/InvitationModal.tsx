@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion } from "framer-motion"
 import { C, CloseIcon, F, Overlay, panelMotion, resetButton, roundBtn, useViewportWidth } from "@/components/events/ui"
 import { INVITATION_EVENT, type InvitationRequest, useScrollLock } from "@/lib/site"
 import { captureAttribution, readAttribution } from "@/lib/attribution"
+import { checkLink, LINK_EXAMPLE } from "@/lib/link"
 
 // "Request an invitation" form. Opened by every Register / I am Interested button
 // (requestInvitation() in components/events/ui). Submissions go to /api/invitation.
@@ -24,8 +25,9 @@ function validate(f: Fields, askCity: boolean): Errors {
     const digits = f.phone.replace(/\D/g, "")
     if (!/^[+\d()\-.\s]+$/.test(f.phone.trim()) || digits.length < 8 || digits.length > 15) e.phone = "Please enter a valid phone number, with country code if outside India."
     if (askCity && !f.city) e.city = "Please choose the city you’d like to attend."
-    // Any text is accepted (a link, a company name, anything): it only can't be left empty
-    if (!f.company.trim()) e.company = "Please enter your company website or LinkedIn link."
+    // Must be a real website or LinkedIn link; https:// and www. are optional (see lib/link.ts)
+    const link = checkLink(f.company)
+    if (!link.ok) e.company = link.error
     if (f.designation.trim().length < 2) e.designation = "Please enter your designation."
     if (!f.notes.trim()) e.notes = "Please tell us why you should get complimentary access"
     return e
@@ -34,8 +36,10 @@ function validate(f: Fields, askCity: boolean): Errors {
 const labelStyle: React.CSSProperties = { display: "block", fontSize: 14.5, fontWeight: 600, color: C.text, marginBottom: 7 }
 const optional: React.CSSProperties = { fontWeight: 400, color: C.muted, marginLeft: 6 }
 const errorStyle: React.CSSProperties = { color: "#A23B2A", fontSize: 13.5, marginTop: 6, lineHeight: 1.4 }
+const okStyle: React.CSSProperties = { display: "flex", alignItems: "center", gap: 6, color: "#3F7A4F", fontSize: 13.5, marginTop: 6, lineHeight: 1.4, minWidth: 0 }
+const fixStyle: React.CSSProperties = { ...resetButton, display: "inline", padding: 0, color: C.accent, font: "inherit", fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 2, cursor: "pointer", wordBreak: "break-all" }
 
-function Field({ id, label, error, opt, children }: { id: string; label: string; error?: string; opt?: boolean; children: React.ReactNode }) {
+function Field({ id, label, error, opt, after, children }: { id: string; label: string; error?: string; opt?: boolean; after?: React.ReactNode; children: React.ReactNode }) {
     return (
         <div>
             <label htmlFor={id} style={labelStyle}>
@@ -48,6 +52,7 @@ function Field({ id, label, error, opt, children }: { id: string; label: string;
                     {error}
                 </div>
             )}
+            {after}
         </div>
     )
 }
@@ -77,6 +82,13 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
     const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle")
     const [serverError, setServerError] = useState("")
     const firstRef = useRef<HTMLInputElement>(null)
+    const companyRef = useRef<HTMLInputElement>(null)
+    // The link is checked as it's typed; its message shows once the person leaves the field
+    // (or presses Send), then updates on every keystroke so a fix clears it instantly.
+    const link = useMemo(() => checkLink(f.company), [f.company])
+    const [showLink, setShowLink] = useState(false)
+    const linkError = showLink && !link.ok ? link.error : undefined
+    const linkFix = showLink && !link.ok ? link.suggestion : undefined
     const formRef = useRef<HTMLFormElement>(null)
 
     useScrollLock(true)
@@ -107,6 +119,7 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
         if (status === "sending") return
         const errs = validate(f, askCity)
         setErrors(errs)
+        setShowLink(true)
         if (Object.keys(errs).length) {
             const first = Object.keys(errs)[0]
             formRef.current?.querySelector<HTMLElement>(`#inv-${first}`)?.focus()
@@ -124,7 +137,7 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                     email: f.email.trim(),
                     phone: f.phone.trim(),
                     city: f.city,
-                    company: f.company.trim(),
+                    company: link.ok ? link.url : f.company.trim(), // tidied to https://… so it's clickable in the sheet
                     designation: f.designation.trim(),
                     notes: f.notes.trim(),
                     website: f.website, // spam trap, left empty by people
@@ -230,10 +243,61 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                                         </select>
                                     </Field>
                                 )}
-                                {/* Plain text on purpose: any website or LinkedIn link is accepted as typed, no format check.
-                                    Still sent as "company" (not "website", which is the spam trap below) so the sheet needs no change. */}
-                                <Field id="inv-company" label="Company website or LinkedIn" error={errors.company}>
-                                    <input id="inv-company" className="inv-input" type="text" inputMode="url" autoComplete="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={300} placeholder="yourcompany.com or LinkedIn link" value={f.company} onChange={set("company")} aria-invalid={!!errors.company} aria-describedby={errors.company ? "inv-company-error" : undefined} />
+                                {/* Only real links pass: "xyz.com", "www.xyz.in", "linkedin.com/in/name" (https:// optional).
+                                    Sent as "company" (not "website", which is the spam trap below) so the sheet needs no change. */}
+                                <Field
+                                    id="inv-company"
+                                    label="Company website or LinkedIn"
+                                    error={linkError}
+                                    after={
+                                        linkFix && (
+                                        <div style={{ ...errorStyle, color: C.text, marginTop: 4 }}>
+                                            Did you mean{" "}
+                                            <button
+                                                type="button"
+                                                style={fixStyle}
+                                                onMouseDown={(e) => e.preventDefault()}
+                                                onClick={() => {
+                                                    setF((p) => ({ ...p, company: linkFix }))
+                                                    setErrors((p) => ({ ...p, company: undefined }))
+                                                    companyRef.current?.focus()
+                                                }}
+                                            >
+                                                {linkFix}
+                                            </button>
+                                            ?
+                                        </div>
+                                        )
+                                    }
+                                >
+                                    <input
+                                        ref={companyRef}
+                                        id="inv-company"
+                                        className="inv-input"
+                                        type="text"
+                                        inputMode="url"
+                                        autoComplete="url"
+                                        autoCapitalize="none"
+                                        autoCorrect="off"
+                                        spellCheck={false}
+                                        maxLength={300}
+                                        placeholder={LINK_EXAMPLE}
+                                        value={f.company}
+                                        onChange={set("company")}
+                                        onBlur={() => f.company.trim() && setShowLink(true)}
+                                        aria-invalid={!!linkError}
+                                        aria-describedby={linkError ? "inv-company-error" : link.ok ? "inv-company-ok" : undefined}
+                                    />
+                                    {link.ok && (
+                                        <div id="inv-company-ok" style={okStyle}>
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden style={{ flexShrink: 0 }}>
+                                                <path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                                            </svg>
+                                            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                                {link.kind === "linkedin" ? "LinkedIn" : "Website"}: {link.pretty}
+                                            </span>
+                                        </div>
+                                    )}
                                 </Field>
                                 <Field id="inv-designation" label="Designation" error={errors.designation}>
                                     <input id="inv-designation" className="inv-input" type="text" autoComplete="organization-title" maxLength={120} placeholder="e.g. Director, Head of Sales" value={f.designation} onChange={set("designation")} aria-invalid={!!errors.designation} aria-describedby={errors.designation ? "inv-designation-error" : undefined} />
