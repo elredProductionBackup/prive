@@ -57,11 +57,13 @@ function Card({ c }: { c: SpeakerCard }) {
 }
 
 /* ---- Phones: drifting speaker rows ----
-   Everyone in SPEAKERS (a shared card gives two people), dealt into 3 rows so each row starts with a professor.
+   Everyone in SPEAKERS (a shared card gives two people). The top row is the featured faculty
+   (featured: true in content/practices.ts); everyone else is dealt into rows 2 and 3.
    Rows drift in alternating directions; touching a row pauses it. */
-type Person = Speaker & { title: string }
-const PEOPLE: Person[] = SPEAKERS.flatMap((c) => c.people.map((p) => ({ ...p, title: c.title.replace(/\n/g, " ") })))
-const ROWS: Person[][] = [0, 1, 2].map((r) => PEOPLE.filter((_, i) => i % 3 === r))
+type Person = Speaker & { title: string; featured: boolean }
+const PEOPLE: Person[] = SPEAKERS.flatMap((c) => c.people.map((p) => ({ ...p, title: c.title.replace(/\n/g, " "), featured: !!c.featured })))
+const REST = PEOPLE.filter((p) => !p.featured)
+const ROWS: Person[][] = [PEOPLE.filter((p) => p.featured), REST.filter((_, i) => i % 2 === 0), REST.filter((_, i) => i % 2 === 1)].filter((r) => r.length)
 const FACES = PEOPLE.filter((p) => p.photo).slice(0, 3).map((p) => cld(p.photo, 96))
 
 function MiniCard({ p }: { p: Person }) {
@@ -181,11 +183,12 @@ export default function MainContent() {
             <div className={s.phoneSpeakers}>
                 <Marquee />
                 <p className={s.speakersLine}>{COPY.speakersLine}</p>
-                <FacultySheet label={COPY.seeAll.replace("{n}", String(PEOPLE.length))} title={COPY.sheetTitle} avatars={FACES}>
+                <FacultySheet label={COPY.seeAll.replace("{n}", String(PEOPLE.length))} title={COPY.sheetTitle} avatars={FACES} footer={COPY.moreFaculty}>
                     {cards}
                 </FacultySheet>
             </div>
 
+            {/* Tablet/desktop only; on phones this line is at the end of the "See all faculty" sheet */}
             {COPY.moreFaculty && <p className={s.moreFaculty}>{COPY.moreFaculty}</p>}
 
             <ul className={s.cities} aria-label="Cities">

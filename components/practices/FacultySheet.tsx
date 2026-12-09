@@ -8,7 +8,7 @@ import s from "./MainContent.module.css"
 
 // Phones: "See all 16 faculty" button under the drifting rows. Opens a full-screen sheet with every speaker card.
 // The sheet is portalled to <body>: the practices box is a CSS container, which would trap a fixed overlay inside it.
-export default function FacultySheet({ label, title, avatars, children }: { label: string; title: string; avatars: string[]; children: React.ReactNode }) {
+export default function FacultySheet({ label, title, avatars, footer, children }: { label: string; title: string; avatars: string[]; footer?: string; children: React.ReactNode }) {
     const [open, setOpen] = useState(false)
     const [mounted, setMounted] = useState(false)
     const openRef = useRef<HTMLButtonElement>(null)
@@ -73,6 +73,7 @@ export default function FacultySheet({ label, title, avatars, children }: { labe
                                     <div className={`pop-scroll ${s.sheetScroll}`} data-lenis-prevent="">
                                         <h2 className={s.sheetTitle}>{title}</h2>
                                         <div className={s.sheetGrid}>{children}</div>
+                                        {footer && <p className={s.sheetMore}>{footer}</p>}
                                     </div>
                                 </motion.div>
                             </motion.div>

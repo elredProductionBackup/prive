@@ -98,6 +98,7 @@
 }
 .moreFaculty::before,
 .moreFaculty::after { content: ""; flex: 0 0 24px; height: 1px; background: #c9a14a; }
+@container practices (max-width: 639.98px) { .moreFaculty { display: none; } } /* phones: shown inside the sheet instead */
 @container practices (min-width: 640px) { .moreFaculty { font-size: 22px; gap: 18px; } .moreFaculty::before, .moreFaculty::after { flex-basis: 48px; } }
 @container practices (min-width: 849px) { .moreFaculty { font-size: 24px; } }
 
@@ -128,6 +129,15 @@
 /* Full-screen sheet with every card (portalled to <body>, so the page's colour variables are set again here) */
 .sheetScroll { --maroon: #7c1d1d; padding: 56px 20px 40px !important; }
 .sheetTitle { margin: 0 0 26px; text-align: center; font-family: var(--head); font-style: italic; font-weight: 400; font-size: 28px; color: #7b5a33; }
+/* "Additional Faculty to Be Announced" at the end of the sheet */
+/* .sheetScroll in front: beats the global ".pop-scroll p" margin, which otherwise removes the gap */
+.sheetScroll .sheetMore {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    margin: 44px 0 8px;
+    font-family: var(--head); font-style: italic; font-weight: 400;
+    font-size: clamp(15px, 4.6vw, 19px); line-height: 1.3; color: #7b5a33; text-align: center; white-space: nowrap;
+}
+.sheetMore::before, .sheetMore::after { content: ""; flex: 0 0 28px; height: 1px; background: #c9a14a; }
 .sheetGrid {
     --cols: 2;
     --gap-x: 14px;

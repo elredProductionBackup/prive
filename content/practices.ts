@@ -21,7 +21,8 @@ export const COPY = {
     speakersLine: "",
     seeAll: "See all faculty", // {n} is replaced with the number of people in SPEAKERS
     sheetTitle: "Our Faculty",
-    // Line shown right after the speakers (all screen sizes). Set to "" to hide it.
+    // Line after the speakers: under the grid on tablet/desktop, and at the end of the
+    // "See all faculty" sheet on phones. Set to "" to hide it.
     moreFaculty: "Additional Faculty to Be Announced",
     // Top-left corner of the plans table (tablet/desktop), above the feature names
     plansTitle: "Membership Plans",
@@ -34,17 +35,22 @@ export const COPY = {
    Use "\n" in `title` to force a line break. */
 
 export type Speaker = { name: string; photo: string; position?: string } // position = CSS object-position, default "center top"
-export type SpeakerCard = { people: Speaker[]; title: string }
+// featured: true = the international business-school faculty. They come first in the grid and in
+// "See all faculty", and on phones they make up the whole top drifting row.
+export type SpeakerCard = { people: Speaker[]; title: string; featured?: boolean }
 
 export const SPEAKERS: SpeakerCard[] = [
-    { people: [{ name: "Oded Netzer", photo: `${ASSETS}/prive-faculty-oded-netzer-columbia.jpg` }], title: "Columbia Business School*" },
-    { people: [{ name: "Niro Sivanathan", photo: `${ASSETS}/prive-faculty-niro-sivanathan-lbs.png` }], title: "London Business School*" },
-    { people: [{ name: "Jonathan Levav", photo: `${ASSETS}/prive-faculty-jonathan-levav-stanford.jpg` }], title: "Stanford Business School*" },
-    { people: [{ name: "Danny Warshay", photo: `${ASSETS}/prive-faculty-danny-warshay-brown.jpg` }], title: "Brown University*" },
+    // Featured faculty, in the order they appear (top row on phones)
+    { featured: true, people: [{ name: "Jonathan Levav", photo: `${ASSETS}/prive-faculty-jonathan-levav-stanford.jpg` }], title: "Stanford Business School*" },
+    { featured: true, people: [{ name: "Niro Sivanathan", photo: `${ASSETS}/prive-faculty-niro-sivanathan-lbs.png` }], title: "London Business School*" },
+    { featured: true, people: [{ name: "Oded Netzer", photo: `${ASSETS}/prive-faculty-oded-netzer-columbia.jpg` }], title: "Columbia Business School*" },
+    { featured: true, people: [{ name: "Gaurav Chiplunkar", photo: `${CDN}/v1796385664/ab684b954b4e437ce32c943020f95a3bb399fb5e_1_qklw7b.png` }], title: "University of Virginia*" },
 
-    { people: [{ name: "Gaurav Chiplunkar", photo: `${CDN}/v1796385664/ab684b954b4e437ce32c943020f95a3bb399fb5e_1_qklw7b.png` }], title: "University of Virginia*" },
-    { people: [{ name: "Florin Vasvari", photo: `${CDN}/v1794912658/Florin_Vasvari_s5dyid.png` }], title: "London Business School*" },
-    { people: [{ name: "Amir Goldberg", photo: `${ASSETS}/prive-faculty-amir-goldberg-stanford.png` }], title: "Stanford Business School*" },
+    { featured: true, people: [{ name: "Amir Goldberg", photo: `${ASSETS}/prive-faculty-amir-goldberg-stanford.png` }], title: "Stanford Business School*" },
+    { featured: true, people: [{ name: "Florin Vasvari", photo: `${CDN}/v1794912658/Florin_Vasvari_s5dyid.png` }], title: "London Business School*" },
+    { featured: true, people: [{ name: "Danny Warshay", photo: `${ASSETS}/prive-faculty-danny-warshay-brown.jpg` }], title: "Brown University*" },
+
+    // Everyone else (rows 2 and 3 on phones)
     { people: [{ name: "Rajesh Srivastav", photo: `${CDN}/v1794912659/Rajesh_Srivastav_jpqbl2.png` }], title: "Former CEO, JK Helene Curtis | Bestselling author" },
 
     { people: [{ name: "C K Venkataraman", photo: `${CDN}/v1794912659/C_K_Venkataraman_f3wq3c.png` }], title: "Former Managing Director, Titan" },
