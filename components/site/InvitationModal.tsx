@@ -8,15 +8,16 @@ import { C, CloseIcon, F, Overlay, panelMotion, resetButton, roundBtn, useViewpo
 import { INVITATION_EVENT, type InvitationRequest, useScrollLock } from "@/lib/site"
 import { captureAttribution, readAttribution } from "@/lib/attribution"
 import { checkLink, LINK_EXAMPLE } from "@/lib/link"
+import { TURNOVER } from "@/content/turnover"
 
 // "Request an invitation" form. Opened by every Register / I am Interested button
 // (requestInvitation() in components/events/ui). Submissions go to /api/invitation.
 // On success it pushes `invitation_request_submitted` to the GTM dataLayer, which is
 // how Tag Manager / Meta count each request.
 
-type Fields = { name: string; email: string; phone: string; city: string; company: string; designation: string; notes: string; website: string }
+type Fields = { name: string; email: string; phone: string; city: string; company: string; designation: string; turnover: string; notes: string; website: string }
 type Errors = Partial<Record<keyof Fields, string>>
-const EMPTY: Fields = { name: "", email: "", phone: "", city: "", company: "", designation: "", notes: "", website: "" }
+const EMPTY: Fields = { name: "", email: "", phone: "", city: "", company: "", designation: "", turnover: "", notes: "", website: "" }
 
 function validate(f: Fields, askCity: boolean): Errors {
     const e: Errors = {}
@@ -29,6 +30,7 @@ function validate(f: Fields, askCity: boolean): Errors {
     const link = checkLink(f.company)
     if (!link.ok) e.company = link.error
     if (f.designation.trim().length < 2) e.designation = "Please enter your designation."
+    if (!TURNOVER.options.includes(f.turnover)) e.turnover = TURNOVER.error
     if (!f.notes.trim()) e.notes = "Please tell us why you should get complimentary access"
     return e
 }
@@ -139,6 +141,7 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                     city: f.city,
                     company: link.ok ? link.url : f.company.trim(), // tidied to https://… so it's clickable in the sheet
                     designation: f.designation.trim(),
+                    turnover: f.turnover,
                     notes: f.notes.trim(),
                     website: f.website, // spam trap, left empty by people
                     page: window.location.pathname + window.location.search,
@@ -301,6 +304,18 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                                 </Field>
                                 <Field id="inv-designation" label="Designation" error={errors.designation}>
                                     <input id="inv-designation" className="inv-input" type="text" autoComplete="organization-title" maxLength={120} placeholder="e.g. Director, Head of Sales" value={f.designation} onChange={set("designation")} aria-invalid={!!errors.designation} aria-describedby={errors.designation ? "inv-designation-error" : undefined} />
+                                </Field>
+                                <Field id="inv-turnover" label={TURNOVER.label} error={errors.turnover}>
+                                    <select id="inv-turnover" className="inv-input" required value={f.turnover} onChange={set("turnover")} aria-invalid={!!errors.turnover} aria-describedby={errors.turnover ? "inv-turnover-error" : undefined}>
+                                        <option value="" disabled>
+                                            Choose a range
+                                        </option>
+                                        {TURNOVER.options.map((o) => (
+                                            <option key={o} value={o}>
+                                                {o}
+                                            </option>
+                                        ))}
+                                    </select>
                                 </Field>
                                 <Field id="inv-notes" label="Tell us why you should get complimentary access" error={errors.notes}>
                                     <textarea id="inv-notes" className="inv-input" maxLength={2000} placeholder="A few lines about you, your work and what you’d bring to the room" value={f.notes} onChange={set("notes")} aria-invalid={!!errors.notes} aria-describedby={errors.notes ? "inv-notes-error" : undefined} />

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { EVENTS, cityChoices } from "@/content/events"
 import { checkLink } from "@/lib/link"
+import { TURNOVER } from "@/content/turnover"
 
 // Receives "I am Interested" / "Request an invitation" submissions from
 // components/site/InvitationModal.tsx and saves each one to the Google Sheet through the
@@ -50,6 +51,7 @@ export async function POST(req: Request) {
     const phone = str(body.phone, MAX.phone)
     const link = checkLink(str(body.company, MAX.company))
     const designation = str(body.designation, MAX.designation)
+    const turnover = str(body.turnover, 40)
     const notes = str(body.notes, MAX.notes)
     const page = str(body.page, MAX.page)
     const eventId = str(body.eventId, 80)
@@ -61,6 +63,7 @@ export async function POST(req: Request) {
     if (!link.ok) return fail(link.error, 400)
     const company = link.url // always https://…, clickable in the sheet
     if (designation.length < 2) return fail("Please enter your designation.", 400)
+    if (!TURNOVER.options.includes(turnover)) return fail(TURNOVER.error, 400)
     if (!notes) return fail("Please tell us why you should get complimentary access", 400)
 
     const ev = EVENTS.find((e) => e.id === eventId)
@@ -93,6 +96,7 @@ export async function POST(req: Request) {
         city,
         company,
         designation,
+        turnover,
         notes,
         page,
         utm_source: attribution.utm_source || "",

@@ -1,7 +1,9 @@
-// "Apply for Membership" form: the company turnover dropdown.
-// Used by the form (app/apply-for-membership/ApplyForm.tsx) and checked by the API
-// (app/api/membership/route.ts), so change the wording here only. The text chosen is what
-// lands in the "Company turnover" column of the "Apply for Membership" tab in the Google Sheet.
+// The company turnover dropdown, shared by both forms:
+//   • "Apply for Membership" (app/apply-for-membership/ApplyForm.tsx, checked by app/api/membership/route.ts)
+//   • "I am Interested" / "Request an invitation" (components/site/InvitationModal.tsx, checked by
+//     app/api/invitation/route.ts)
+// Change the wording here only. The text chosen is what lands in the "Company turnover" column of
+// the Google Sheet ("Apply for Membership" tab, and "All requests" + each event tab).
 
 export const TURNOVER = {
     label: "Company’s Annual Turnover",
