@@ -10,7 +10,7 @@ export type PrivacySection = { id: string; title: string; blocks: PrivacyBlock[]
 export const PRIVACY_META = {
     title: "Privacy Policy",
     summary: "What we collect when you visit our website, register for a programme or take part in the Privé Network, why, and the choices you have.",
-    lastUpdated: "Last updated 17 November 2026",
+    lastUpdated: "Last updated 10 December 2026",
     jurisdiction: "Governed by the laws of India",
     email: "info@theprive.network",
 }
@@ -60,9 +60,17 @@ export const PRIVACY: PrivacySection[] = [
         id: "cookies",
         title: "Cookies and analytics",
         blocks: [
-            "We use cookies and similar technologies to run the website, remember preferences, and measure how it is used. These are managed through Google Tag Manager and include the Meta Pixel, which helps us understand visits and the performance of our advertising on Meta platforms such as Facebook and Instagram. They may also include other analytics tools, such as Google Analytics.",
-            "When you submit an enquiry or registration form, these tools are told that a form was submitted, so we can see which campaigns lead to enquiries and registrations.",
-            "You can block or delete cookies in your browser settings. Some parts of the website may not work as expected without them. You can also manage how Meta uses information for ads in your Facebook or Instagram ad settings.",
+            "We use cookies and similar technologies to run the website, remember preferences, and measure how it is used. They fall into three groups:",
+            {
+                list: [
+                    { lead: "Essential:", text: "needed for the website to be secure and for its forms to work, and to remember your cookie choice. These are always on." },
+                    { lead: "Analytics:", text: "help us understand which pages are visited and how the website is used, for example through Google Analytics. Used only if you allow them." },
+                    { lead: "Advertising:", text: "let Meta (through the Meta Pixel) and Google measure the performance of our ads, see which campaigns lead to enquiries, and show Privé programmes and events to people who have visited our website when they use Facebook, Instagram or Google. Used only if you allow them." },
+                ],
+            },
+            "When you first visit, we ask which of these you allow. Analytics and advertising tools, which we manage through Google Tag Manager, are not loaded until you agree. Your choice is kept for six months, and you can change it at any time from the Cookie settings link at the foot of every page. If you withdraw consent, we remove the cookies those tools set on our website.",
+            "If you allow them, these tools are also told when you submit an enquiry or registration form, so we can see which campaigns lead to enquiries and registrations. They are told that a form was submitted, not what you wrote in it.",
+            "You can also block or delete cookies in your browser settings, and manage how Meta uses information for ads in your Facebook or Instagram ad settings.",
         ],
     },
     {

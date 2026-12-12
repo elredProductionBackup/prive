@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import type { NavItem } from "@/content/site"
 import { getLenis } from "./lenis"
+import { openCookieSettings } from "./consent"
 
 const reduced = () =>
     typeof window !== "undefined" &&
@@ -70,6 +71,9 @@ export function NavLink({
         } else if (item.action.startsWith("modal:")) {
             e.preventDefault()
             openModal(item.action.slice(6) as ModalName)
+        } else if (item.action === "cookies") {
+            e.preventDefault()
+            openCookieSettings()
         }
     }
     const href = item.href || (item.action === "top" ? "/" : "#")

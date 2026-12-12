@@ -177,6 +177,7 @@ export const FOOTER = {
     colB: [
         { label: "Governing Charter", href: "/governing-charter" },
         { label: "Privacy Policy", href: "/privacy-policy" },
+        { label: "Cookie settings", action: "cookies" }, // reopens the cookie banner
     ] as NavItem[],
     social: [
         { label: "Youtube", href: "https://www.youtube.com/channel/UCvyMrdA8sR1RaCo4IodTwtQ" },

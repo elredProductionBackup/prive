@@ -380,6 +380,116 @@ html { scroll-padding-top: 84px; }
 }
 @media (prefers-reduced-motion: reduce) { .apply-fab { animation: none; } }
 
+/* ───────────── Cookie banner (components/site/CookieConsent.tsx) ───────────── */
+.ck-card {
+    position: fixed;
+    left: max(24px, env(safe-area-inset-left));
+    bottom: max(24px, env(safe-area-inset-bottom));
+    z-index: 9000; /* above the floating Apply button, below popups and forms */
+    box-sizing: border-box;
+    width: min(440px, calc(100vw - 48px));
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 26px 28px 22px;
+    border: 1px solid #ece6de;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 24px 60px rgba(28, 25, 23, 0.16), 0 2px 8px rgba(28, 25, 23, 0.06);
+    color: var(--ink);
+    font-family: var(--sans);
+    scrollbar-width: none;
+}
+.ck-card::-webkit-scrollbar { display: none; }
+.ck-eyebrow { margin: 0; color: #ba8a3e; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.ck-title { margin: 8px 0 0; font-family: var(--serif); font-size: 23px; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; color: #1c1917; }
+.ck-text { margin: 10px 0 0; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+.ck-link { color: #775e36; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; transition: color 0.2s ease; }
+.ck-link:hover { color: #1c1917; }
+.ck-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+.ck-btn {
+    height: 46px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.ck-btn-primary { border: 1px solid #7b5a33; background: #7b5a33; color: #fff; }
+.ck-btn-primary:hover { background: #64482a; border-color: #64482a; }
+.ck-btn-secondary { border: 1px solid #d9cfbf; background: #fff; color: #1c1917; }
+.ck-btn-secondary:hover { border-color: #7b5a33; background: #faf8f5; }
+.ck-manage {
+    display: block;
+    margin: 14px auto 0;
+    padding: 4px 2px;
+    border: 0;
+    background: none;
+    color: #775e36;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+.ck-manage:hover { color: #1c1917; }
+.ck-btn:focus-visible, .ck-manage:focus-visible, .ck-link:focus-visible, .ck-switch:focus-visible { outline: 2px solid #ba8a3e; outline-offset: 3px; }
+.ck-list { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid #ece6de; }
+.ck-row { padding: 14px 0; border-bottom: 1px solid #ece6de; }
+.ck-row-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ck-row-name { font-size: 15px; font-weight: 600; color: #1c1917; }
+.ck-row-text { margin: 4px 0 0; padding-right: 60px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.ck-always { font-size: 13px; font-weight: 500; color: #775e36; }
+.ck-switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 42px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #d9d3ca;
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+}
+.ck-switch[data-on] { background: #7b5a33; }
+.ck-knob {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ck-switch[data-on] .ck-knob { transform: translateX(18px); }
+@media (max-width: 640px) {
+    .ck-card {
+        left: max(12px, env(safe-area-inset-left));
+        right: max(12px, env(safe-area-inset-right));
+        bottom: max(12px, env(safe-area-inset-bottom));
+        width: auto;
+        max-height: calc(100dvh - 24px);
+        padding: 22px 20px 18px;
+        border-radius: 18px;
+    }
+    .ck-title { font-size: 21px; }
+    .ck-text { font-size: 14px; }
+    .ck-row-text { padding-right: 0; }
+    .ck-btn { padding: 0 12px; font-size: 14.5px; }
+}
+@media (max-width: 340px) { .ck-actions { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .ck-switch, .ck-knob { transition: none; } }
+
 /* ───────────── Popups (Qualification, FAQ) ───────────── */
 .pop-overlay {
     position: fixed;
