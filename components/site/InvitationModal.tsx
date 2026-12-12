@@ -9,6 +9,7 @@ import { INVITATION_EVENT, type InvitationRequest, useScrollLock } from "@/lib/s
 import { captureAttribution, readAttribution } from "@/lib/attribution"
 import { checkLink, LINK_EXAMPLE } from "@/lib/link"
 import { TURNOVER } from "@/content/turnover"
+import { EVENT_PRICE, priceFor } from "@/content/event-price"
 
 // "Request an invitation" form. Opened by every Register / I am Interested button
 // (requestInvitation() in components/events/ui). Submissions go to /api/invitation.
@@ -76,6 +77,7 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
     const vw = useViewportWidth()
     const mobile = vw < 640
     const pad = mobile ? 20 : 36
+    const price = priceFor(req.eventId) // shown under the date and city; set in content/event-price.ts
     // Events in 2+ cities (Navin, Oded 2027, Danny…) ask which one; a single city is filled in for them
     const cities = req.cities || []
     const askCity = cities.length > 1
@@ -204,6 +206,12 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                             <CloseIcon />
                         </motion.button>
                     </div>
+                    {price && (
+                        <div style={{ marginTop: 20, paddingTop: 16, borderTop: `1px solid ${C.line}`, display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
+                            <span style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: C.label }}>{EVENT_PRICE.label}</span>
+                            <span style={{ fontFamily: F.serif, fontSize: mobile ? 21 : 23, fontWeight: 600, lineHeight: 1, color: C.text, letterSpacing: "-0.01em" }}>{price}</span>
+                        </div>
+                    )}
 
                     <AnimatePresence mode="wait" initial={false}>
                         {status === "done" ? (
