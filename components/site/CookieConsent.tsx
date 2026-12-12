@@ -14,6 +14,10 @@ import { type Consent, OPEN_COOKIE_SETTINGS, readConsent, saveConsent } from "@/
 
 type View = "banner" | "prefs"
 
+// Switches in "Manage preferences" start ON for anyone who hasn't chosen yet. Nothing is
+// loaded until they press a button; a returning visitor sees their saved choice instead.
+const DEFAULT_PREFS: Consent = { analytics: true, ads: true }
+
 function Switch({ id, checked, onChange, labelledBy, describedBy }: { id: string; checked: boolean; onChange: (v: boolean) => void; labelledBy: string; describedBy: string }) {
     return (
         <button
@@ -35,7 +39,7 @@ function Switch({ id, checked, onChange, labelledBy, describedBy }: { id: string
 export default function CookieConsent() {
     const [open, setOpen] = useState(false)
     const [view, setView] = useState<View>("banner")
-    const [prefs, setPrefs] = useState<Consent>({ analytics: false, ads: false })
+    const [prefs, setPrefs] = useState<Consent>(DEFAULT_PREFS)
     const reduce = useReducedMotion()
     const uid = useId()
 
@@ -46,7 +50,7 @@ export default function CookieConsent() {
 
         const reopen = () => {
             clearTimeout(t)
-            setPrefs(readConsent() || { analytics: false, ads: false })
+            setPrefs(readConsent() || DEFAULT_PREFS)
             setView("prefs")
             setOpen(true)
         }
