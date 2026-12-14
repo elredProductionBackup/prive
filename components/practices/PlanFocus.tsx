@@ -4,9 +4,9 @@ import { useEffect } from "react"
 import { getLenis } from "@/lib/lenis"
 
 // The ⓘ next to the plan dropdown on the apply form opens the homepage at /#plan-<slug>
-// (or /#plans for the whole table). This scrolls to that plan in the pricing table and gives it
+// (or /#plans for all of them). This scrolls to that plan and gives it
 // a short gold highlight. Phones: the swipeable cards are slid across to that plan's card.
-// The table and cards carry data-plan-col / data-plan-card (see MainContent.tsx).
+// The plan columns and cards carry data-plan-col / data-plan-card (see MainContent.tsx).
 export default function PlanFocus({ focusClass }: { focusClass: string }) {
     useEffect(() => {
         let clear: number | undefined
@@ -17,7 +17,7 @@ export default function PlanFocus({ focusClass }: { focusClass: string }) {
             const slug = m[1]
             const shown = (el: HTMLElement | null) => !!el && el.getClientRects().length > 0
 
-            const table = document.querySelector<HTMLElement>("[data-plans] table")
+            const table = document.querySelector<HTMLElement>("[data-plans-grid]")
             const col = slug ? document.querySelector<HTMLElement>(`[data-plan-col="${slug}"]`) : null
             const card = slug ? document.querySelector<HTMLElement>(`[data-plan-card="${slug}"]`) : null
             const track = document.querySelector<HTMLElement>("#plans-track")
@@ -26,11 +26,7 @@ export default function PlanFocus({ focusClass }: { focusClass: string }) {
             let lit: HTMLElement[] = []
             if (shown(table)) {
                 target = table
-                if (col) {
-                    // the plan's column: its heading plus its cell in every row below
-                    const i = Array.from(col.parentElement!.querySelectorAll("th")).indexOf(col as HTMLTableCellElement)
-                    lit = [col, ...Array.from(table!.querySelectorAll<HTMLElement>(`tbody tr > td:nth-of-type(${i + 1})`))]
-                }
+                if (col) lit = [col]
             } else if (shown(track)) {
                 target = track
                 if (card) {
@@ -52,7 +48,7 @@ export default function PlanFocus({ focusClass }: { focusClass: string }) {
             clear = window.setTimeout(() => lit.forEach((el) => el.classList.remove(focusClass)), 2600)
         }
 
-        // Wait for images above the table to settle so the scroll lands in the right place
+        // Wait for images above the plans to settle so the scroll lands in the right place
         const start = () => window.setTimeout(go, 150)
         if (document.readyState === "complete") start()
         else window.addEventListener("load", start, { once: true })

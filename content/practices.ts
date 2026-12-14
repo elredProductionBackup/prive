@@ -24,9 +24,11 @@ export const COPY = {
     // Line after the speakers: under the grid on tablet/desktop, and at the end of the
     // "See all faculty" sheet on phones. Set to "" to hide it.
     moreFaculty: "Additional Faculty to Be Announced",
-    // Top-left corner of the plans table (tablet/desktop), above the feature names
+    // Heading above the four plans. Set plansSub to "" to hide the line under it.
     plansTitle: "Membership Plans",
-    plansSub: "Compare what each plan includes. Every membership runs for 12 months.",
+    plansSub: "Every membership runs for 12 months.",
+    // Heading over the cards below the plans (INCLUDES)
+    includesTitle: "Each plan includes",
 }
 
 /* ---------- Speaker grid ----------
@@ -79,8 +81,8 @@ export const CITIES = [
 
 /* ---------- Membership comparison ----------
    icon: "person" | "delegate" | "team" | "group"
-   In FEATURES, `included` has one value per tier, in the order of TIERS:
-   true = tick, or any text (e.g. "Pay per use"). */
+   TIERS = the four plan columns. INCLUDES = the cards under "Each plan includes",
+   in the order shown (every plan gets all of them). */
 
 export type TierIcon = "person" | "delegate" | "team" | "group"
 
@@ -115,10 +117,8 @@ export const TIERS: { label: string; amount: string; description: string; experi
     },
 ]
 
-export const FEATURES: { title: string; text: string; included: (true | string)[] }[] = [
-    { title: "Practices", text: "Problem solving workshops focused on growth and technology", included: [true, true, true, true] },
-    { title: "Growth Cohort", text: "Small peer groups working through growth challenges together.", included: [true, true, true, true] },
-    { title: "Insights", text: "Candid conversations with leading business minds.", included: [true, true, true, true] },
-    { title: "Immersions", text: "Curated offsite learning and business immersions.", included: ["Pay per use", true, true, true] },
-    { title: "Signature Practises", text: "Problem solving workshops with world class international faculty", included: ["Pay per use", true, true, true] },
+export const INCLUDES: { title: string; text: string }[] = [
+    { title: "Signature Practises", text: "Problem solving workshops with world class international faculty" },
+    { title: "Insights", text: "Candid conversations with leading business minds." },
+    { title: "Growth Cohort", text: "Small peer groups working through growth challenges together." },
 ]

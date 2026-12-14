@@ -1,4 +1,4 @@
-import { CITIES, COPY, FEATURES, SPEAKERS, TIERS, type Speaker, type SpeakerCard, type TierIcon } from "@/content/practices"
+import { CITIES, COPY, INCLUDES, SPEAKERS, TIERS, type Speaker, type SpeakerCard, type TierIcon } from "@/content/practices"
 import { cld } from "@/lib/cld"
 import { PLAN_OPTIONS } from "@/content/membership"
 import PlanFocus from "./PlanFocus"
@@ -132,23 +132,6 @@ function TierGlyph({ icon }: { icon: TierIcon }) {
     )
 }
 
-const Tick = () => (
-    <svg className={s.tick} viewBox="0 0 24 24" aria-hidden>
-        <path d="M4.5 12.5l4.8 4.8L19.5 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-)
-
-function Included({ v }: { v: true | string }) {
-    return v === true ? (
-        <>
-            <Tick />
-            <span className="sr-only">Included</span>
-        </>
-    ) : (
-        <span className={s.payUse}>{v}</span>
-    )
-}
-
 function Price({ amount }: { amount: string }) {
     return (
         <div className={s.price}>
@@ -202,48 +185,31 @@ export default function MainContent() {
                 ))}
             </ul>
 
-            {/* Membership comparison: a table on tablet/desktop, swipeable cards on phones */}
+            {/* Membership plans: four columns on tablet/desktop, swipeable cards on phones, then what each plan includes */}
             <div className={s.compare} data-plans="">
                 {/* Opened from the ⓘ on the apply form (/#plan-select): scrolls to that plan and highlights it */}
                 <PlanFocus focusClass={s.focus} />
-                <table className={s.table}>
-                    <caption className="sr-only">Membership plans compared</caption>
-                    <thead>
-                        <tr>
-                            <td className={s.corner}>
-                                <div className={s.cornerTitle}>{COPY.plansTitle}</div>
-                                <div className={s.goldBar} />
-                                <p className={s.cornerSub}>{COPY.plansSub}</p>
-                            </td>
-                            {TIERS.map((t, i) => (
-                                <th key={t.label} scope="col" data-plan-col={PLAN_OPTIONS[i].slug}>
-                                    <TierGlyph icon={t.icon} />
-                                    <div className={s.tierLabel}>{t.label}</div>
-                                    <div className={s.goldBar} />
-                                    <Price amount={t.amount} />
-                                    <p className={s.tierDesc}>{t.description}</p>
-                                    <p className={s.tierExp}>{t.experiences}</p>
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {FEATURES.map((f) => (
-                            <tr key={f.title}>
-                                <th scope="row">
-                                    <div className={s.featTitle}>{f.title}</div>
-                                    <div className={s.featText}>{f.text}</div>
-                                </th>
-                                {f.included.map((v, i) => (
-                                    <td key={i}>
-                                        <Included v={v} />
-                                    </td>
-                                ))}
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                {/* <div className={s.plansHead}> */}
+                    {/* <h3 className={s.plansTitle}>{COPY.plansTitle}</h3> */}
+                    {/* <div className={s.goldBar} /> */}
+                    {/* {COPY.plansSub && <p className={s.plansSub}>{COPY.plansSub}</p>} */}
+                {/* </div> */}
 
+                {/* Tablet/desktop: four plan columns with thin gold lines between them */}
+                <div className={s.tiers} data-plans-grid="" role="list" aria-label="Membership plans">
+                    {TIERS.map((t, i) => (
+                        <div key={t.label} className={s.tier} role="listitem" data-plan-col={PLAN_OPTIONS[i].slug}>
+                            <TierGlyph icon={t.icon} />
+                            <div className={s.tierLabel}>{t.label}</div>
+                            <div className={s.goldBar} />
+                            <Price amount={t.amount} />
+                            <p className={s.tierDesc}>{t.description}</p>
+                            <p className={s.tierExp}>{t.experiences}</p>
+                        </div>
+                    ))}
+                </div>
+
+                {/* Phones: one swipeable card per plan */}
                 <div id="plans-track" className={s.plans} role="list" aria-label="Membership plans">
                     {TIERS.map((t, ti) => (
                         <div key={t.label} className={s.plan} role="listitem" data-plan-card={PLAN_OPTIONS[ti].slug}>
@@ -255,19 +221,6 @@ export default function MainContent() {
                                 <p className={s.tierDesc}>{t.description}</p>
                                 <p className={s.tierExp}>{t.experiences}</p>
                             </div>
-                            <ul className={s.planList}>
-                                {FEATURES.map((f) => (
-                                    <li key={f.title}>
-                                        <div>
-                                            <div className={s.featTitle}>{f.title}</div>
-                                            <div className={s.featText}>{f.text}</div>
-                                        </div>
-                                        <div className={s.planMark}>
-                                            <Included v={f.included[ti]} />
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
                         </div>
                     ))}
                 </div>
@@ -277,6 +230,19 @@ export default function MainContent() {
                         <path d="M1 5h13M10 1l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                 </SwipeHint>
+
+                {/* What every plan includes */}
+                <div className={s.includes}>
+                    <h3 className={s.includesTitle}>{COPY.includesTitle}</h3>
+                    <ul className={s.includeList}>
+                        {INCLUDES.map((f) => (
+                            <li key={f.title} className={s.include}>
+                                <div className={s.includeTitle}>{f.title}</div>
+                                <p className={s.includeText}>{f.text}</p>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
             </div>
         </div>
     )

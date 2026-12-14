@@ -220,72 +220,65 @@
 .rupee { font-size: 0.68em; font-weight: 400; margin-right: 5px; }
 .tierDesc { margin: 10px auto 0; max-width: 220px; font-family: var(--sans); font-size: 12px; font-weight: 400; line-height: 1.4; color: #4f4b45; }
 .tierExp { margin: 16px auto 0; max-width: 200px; font-family: var(--sans); font-size: 14px; font-weight: 600; line-height: 1.3; color: #2c2e29; }
-.featTitle { font-family: var(--serif); font-weight: 400; font-size: 20px; line-height: 1.2; color: #2c2e29; }
-.featText { margin-top: 5px; font-family: var(--sans); font-size: 12px; font-weight: 400; line-height: 1.4; color: #4f4b45; }
-.tick { display: block; width: 30px; height: 30px; margin: 0 auto; color: #b8893f; }
-.payUse { display: block; font-family: var(--sans); font-weight: 600; font-size: 16px; line-height: 1.3; color: #2c2e29; text-align: center; }
 
 /* Plan opened from the apply form's ⓘ: a soft gold wash that fades out (PlanFocus.tsx adds .focus for a few seconds) */
-.table th, .table td, .plan { transition: background-color 0.6s ease, box-shadow 0.6s ease; }
-.table .focus { background-color: rgba(201, 161, 74, 0.16) !important; }
+.tier, .plan { transition: background-color 0.6s ease, box-shadow 0.6s ease; }
+.tier.focus { background-color: rgba(201, 161, 74, 0.16); }
 .plan.focus { box-shadow: 0 0 0 2px #c9a14a, 0 10px 30px rgba(0, 0, 0, 0.08); }
 
-/* ---- Table: tablet and desktop ---- */
-.table { position: relative; display: none; width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-.table th, .table td { padding: 0; font-weight: inherit; vertical-align: middle; }
-.table thead th { padding: 0 14px 28px; vertical-align: top; text-align: center; }
-.table .corner { width: 24%; }
-/* Top-left corner: the table's own title, so the column above the feature names isn't empty */
-.table .corner { padding: 0 18px 30px; vertical-align: middle; text-align: left; }
-.cornerTitle { font-family: var(--head); font-style: italic; font-weight: 400; font-size: 30px; line-height: 1.12; color: var(--brown); text-wrap: balance; }
-.corner .goldBar { margin: 14px 0 14px; }
-.cornerSub { margin: 0; max-width: 210px; font-family: var(--sans); font-size: 13px; line-height: 1.5; color: #4f4b45; }
+/* Heading above the plans */
+.plansHead { margin-bottom: 26px; text-align: center; }
+.plansTitle { margin: 0; font-family: var(--head); font-style: italic; font-weight: 400; font-size: 28px; line-height: 1.12; color: var(--brown); text-wrap: balance; }
+.plansHead .goldBar { margin: 12px auto 12px; }
+.plansSub { margin: 0; font-family: var(--sans); font-size: 12.5px; line-height: 1.5; color: #4f4b45; }
+
+/* ---- Plan columns: tablet and desktop ---- */
+.tiers { display: none; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tier { padding: 4px 14px 10px; text-align: center; }
 /* Thin gold lines between the plan columns */
-.table thead th + th, .table tbody td + td { border-left: 1px solid rgba(201, 161, 74, 0.28); }
-.table tbody th { padding: 22px 18px; text-align: left; }
-.table tbody td { padding: 22px 10px; text-align: center; }
-.table tbody tr:nth-child(odd) th, .table tbody tr:nth-child(odd) td { background: #fdf3ec; }
-.table tbody tr:nth-child(odd) th { border-radius: 10px 0 0 10px; }
-.table tbody tr:nth-child(odd) td:last-child { border-radius: 0 10px 10px 0; }
+.tier + .tier { border-left: 1px solid rgba(201, 161, 74, 0.28); }
+
+/* ---- Each plan includes ---- */
+.includes { margin-top: calc(var(--section) * 0.8); text-align: center; }
+.includesTitle { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 21px; line-height: 1.25; color: #2c2e29; }
+.includeList { list-style: none; display: grid; grid-template-columns: 1fr; gap: 12px; margin: 20px 0 0; padding: 0; }
+.include { padding: 22px 18px; border-radius: 14px; background: #fdf3ec; }
+.includeTitle { font-family: var(--serif); font-weight: 400; font-size: 20px; line-height: 1.2; color: #b8893f; }
+.includeText { margin: 8px auto 0; max-width: 32ch; font-family: var(--sans); font-size: 12px; line-height: 1.45; color: #2c2e29; text-wrap: balance; }
 
 @container practices (min-width: 640px) {
-    .table { display: table; }
+    .tiers { display: grid; }
     .plans, .swipe { display: none !important; }
-    .table thead th { padding: 0 8px 24px; }
+    .tier { padding: 4px 8px 10px; }
     .tierLabel { font-size: 18px; }
     .price { font-size: 25px; }
     .tierDesc { font-size: 11px; }
     .tierExp { font-size: 12.5px; }
-    .featTitle { font-size: 17px; }
-    .featText { font-size: 11px; }
-    .tick { width: 26px; height: 26px; }
-    .payUse { font-size: 14px; }
-    .table tbody th { padding: 18px 12px; }
-    .cornerTitle { font-size: 22px; }
-    .cornerSub { font-size: 11.5px; }
-    .table .corner { padding: 0 12px 24px; }
+    .plansTitle { font-size: 26px; }
+    .includeList { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .include { padding: 24px 14px; }
+    .includeTitle { font-size: 18px; }
+    .includeText { font-size: 11px; }
 }
 @container practices (min-width: 849px) {
-    .table thead th { padding: 0 14px 30px; }
+    .tier { padding: 4px 14px 10px; }
     .tierIcon { width: 32px; height: 32px; }
     .tierLabel { font-size: 22px; }
     .price { font-size: 33px; }
     .tierDesc { font-size: 12px; }
     .tierExp { font-size: 14px; }
-    .featTitle { font-size: 21px; }
-    .featText { font-size: 12.5px; }
-    .tick { width: 30px; height: 30px; }
-    .payUse { font-size: 17px; }
-    .table tbody th { padding: 22px 18px; }
-    .cornerTitle { font-size: clamp(26px, 3.4cqw, 34px); }
-    .cornerSub { font-size: 13px; }
-    .table .corner { padding: 0 18px 30px; }
+    .plansHead { margin-bottom: 34px; }
+    .plansTitle { font-size: clamp(28px, 3.4cqw, 36px); }
+    .plansSub { font-size: 13px; }
+    .includesTitle { font-size: 24px; }
+    .includeList { gap: clamp(20px, 3cqw, 32px); margin-top: 26px; }
+    .include { padding: 28px 20px; }
+    .includeTitle { font-size: 22px; }
+    .includeText { font-size: 12.5px; }
 }
 
 /* ---- Phones: one swipeable card per plan, the next one peeking in ---- */
 .plans {
-    /* position: relative keeps the hidden "Included" labels (sr-only, absolutely positioned) inside
-       this scroller. Without it they escape it and make the whole page wider than the phone screen. */
     position: relative;
     display: flex;
     gap: 12px;
@@ -310,16 +303,8 @@
     box-shadow: 0 6px 18px rgba(80, 60, 30, 0.06);
     overflow: hidden;
 }
-.planHead { padding: 22px 18px 18px; text-align: center; border-bottom: 1px solid #f0e6dc; }
+.planHead { padding: 22px 18px 22px; text-align: center; }
 .planHead .tierExp { margin-top: 12px; }
-.planList { list-style: none; margin: 0; padding: 4px 0 6px; }
-.planList li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; }
-.planList li:nth-child(odd) { background: #fdf3ec; }
-.planList .featTitle { font-size: 17px; }
-.planList .featText { font-size: 11.5px; margin-top: 3px; }
-.planMark { flex: 0 0 auto; min-width: 54px; }
-.planMark .tick { width: 24px; height: 24px; }
-.planMark .payUse { font-size: 12.5px; line-height: 1.25; }
 .swipe { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 0; font-family: var(--sans); font-size: 12px; color: #8c857a; }
 .swipe svg { animation: nudge 1.6s ease-in-out infinite; }
 /* Once the last plan has been reached the hint fades and folds away */
