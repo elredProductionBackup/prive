@@ -189,11 +189,11 @@ export default function MainContent() {
             <div className={s.compare} data-plans="">
                 {/* Opened from the ⓘ on the apply form (/#plan-select): scrolls to that plan and highlights it */}
                 <PlanFocus focusClass={s.focus} />
-                {/* <div className={s.plansHead}> */}
-                    {/* <h3 className={s.plansTitle}>{COPY.plansTitle}</h3> */}
-                    {/* <div className={s.goldBar} /> */}
-                    {/* {COPY.plansSub && <p className={s.plansSub}>{COPY.plansSub}</p>} */}
-                {/* </div> */}
+                {/* <div className={s.plansHead}>
+                    <h3 className={s.plansTitle}>{COPY.plansTitle}</h3>
+                    <div className={s.goldBar} />
+                    {COPY.plansSub && <p className={s.plansSub}>{COPY.plansSub}</p>}
+                </div> */}
 
                 {/* Tablet/desktop: four plan columns with thin gold lines between them */}
                 <div className={s.tiers} data-plans-grid="" role="list" aria-label="Membership plans">

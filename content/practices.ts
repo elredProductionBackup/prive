@@ -81,7 +81,7 @@ export const CITIES = [
 
 /* ---------- Membership comparison ----------
    icon: "person" | "delegate" | "team" | "group"
-   TIERS = the four plan columns. INCLUDES = the cards under "Each plan includes",
+   TIERS = the four plan columns. "\n" in description / experiences = a line break. INCLUDES = the cards under "Each plan includes",
    in the order shown (every plan gets all of them). */
 
 export type TierIcon = "person" | "delegate" | "team" | "group"
@@ -90,29 +90,29 @@ export const TIERS: { label: string; amount: string; description: string; experi
     {
         label: "Select",
         amount: "2 lacs",
-        description: "Access is exclusively for the registered individual and cannot be transferred or assigned to a nominee.",
-        experiences: "24 Experiences of Transformational Learning",
+        description: "Access is exclusively for the\nregistered individual and\ncannot be transferred or\nassigned to a nominee.",
+        experiences: "36 Experiences of\nTransformational\nLearning",
         icon: "person",
     },
     {
         label: "Delegate",
         amount: "6 lacs",
-        description: "One nominated representative from the company at each workshop",
-        experiences: "36 Experiences of Transformational Learning",
+        description: "One nominated\nrepresentative from the\ncompany at each workshop",
+        experiences: "36 Experiences of\nTransformational\nLearning",
         icon: "delegate",
     },
     {
         label: "Small Teams",
         amount: "12 lacs",
-        description: "Two nominated representatives from the company at each workshop",
-        experiences: "72 Person Experiences of Transformational Learning",
+        description: "Two nominated\nrepresentatives from the\ncompany at each workshop",
+        experiences: "72 Person Experiences\nof Transformational\nLearning",
         icon: "team",
     },
     {
         label: "Enterprise",
         amount: "18 lacs",
-        description: "Up to four nominated representatives from across the enterprise may attend each workshop, allowing greater flexibility across functions and teams.",
-        experiences: "144 Person Experiences of Transformational Learning",
+        description: "Up to four nominated representatives\nfrom across the enterprise may\nattend each workshop, allowing\ngreater flexibility across functions\nand teams.",
+        experiences: "144 Person Experiences\nof Transformational\nLearning",
         icon: "group",
     },
 ]
