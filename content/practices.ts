@@ -85,7 +85,6 @@ export const CITIES = [
    in the order shown (every plan gets all of them). */
 
 export type TierIcon = "person" | "delegate" | "team" | "group"
-
 export const TIERS: { label: string; amount: string; description: string; experiences: string; icon: TierIcon }[] = [
     {
         label: "Select",
@@ -97,21 +96,21 @@ export const TIERS: { label: string; amount: string; description: string; experi
     {
         label: "Delegate",
         amount: "6 lacs",
-        description: "Up to one nominated representative\nfrom across the enterprise may\nattend each workshop, allowing\ngreater flexibility across functions\nand teams.",
+        description: "Up to one nominated representative\nfrom the company at each workshop.\nThey could be the same or different\nrepresentative each time.",
         experiences: "36 Experiences of\nTransformational\nLearning",
         icon: "delegate",
     },
     {
         label: "Small Teams",
         amount: "12 lacs",
-        description: "Up to two nominated representatives\nfrom across the enterprise may\nattend each workshop, allowing\ngreater flexibility across functions\nand teams.",
+        description: "Up to two nominated representatives\nfrom the company at each workshop.\nThey could be the same or different\nrepresentative each time.",
         experiences: "72 Person Experiences\nof Transformational\nLearning",
         icon: "team",
     },
     {
         label: "Enterprise",
         amount: "18 lacs",
-        description: "Up to four nominated representatives\nfrom across the enterprise may\nattend each workshop, allowing\ngreater flexibility across functions\nand teams.",
+        description: "Up to four nominated representatives\nfrom the company at each workshop.\nThey could be the same or different\nrepresentative each time.",
         experiences: "144 Person Experiences\nof Transformational\nLearning",
         icon: "group",
     },
