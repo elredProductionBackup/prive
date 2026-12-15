@@ -97,14 +97,14 @@ export const TIERS: { label: string; amount: string; description: string; experi
     {
         label: "Delegate",
         amount: "6 lacs",
-        description: "One nominated\nrepresentative from the\ncompany at each workshop",
+        description: "Up to one nominated representative\nfrom across the enterprise may\nattend each workshop, allowing\ngreater flexibility across functions\nand teams.",
         experiences: "36 Experiences of\nTransformational\nLearning",
         icon: "delegate",
     },
     {
         label: "Small Teams",
         amount: "12 lacs",
-        description: "Two nominated\nrepresentatives from the\ncompany at each workshop",
+        description: "Up to two nominated representatives\nfrom across the enterprise may\nattend each workshop, allowing\ngreater flexibility across functions\nand teams.",
         experiences: "72 Person Experiences\nof Transformational\nLearning",
         icon: "team",
     },
