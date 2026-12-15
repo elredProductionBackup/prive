@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useState } from "react"
 import Link from "next/link"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { COOKIES } from "@/content/cookies"
-import { type Consent, OPEN_COOKIE_SETTINGS, readConsent, saveConsent } from "@/lib/consent"
+import { type Consent, CONSENT_SAVED, OPEN_COOKIE_SETTINGS, readConsent, saveConsent } from "@/lib/consent"
 
 // Cookie banner. The first view offers "Accept all" and "Manage preferences"; rejecting is
 // done from the preferences view. Shown on a visitor's first visit (and again after 6 months, or when
@@ -54,10 +54,17 @@ export default function CookieConsent() {
             setView("prefs")
             setOpen(true)
         }
+        // Consent given another way (submitting a form): close the banner, or don't open it
+        const saved = () => {
+            clearTimeout(t)
+            setOpen(false)
+        }
         window.addEventListener(OPEN_COOKIE_SETTINGS, reopen)
+        window.addEventListener(CONSENT_SAVED, saved)
         return () => {
             clearTimeout(t)
             window.removeEventListener(OPEN_COOKIE_SETTINGS, reopen)
+            window.removeEventListener(CONSENT_SAVED, saved)
         }
     }, [])
 

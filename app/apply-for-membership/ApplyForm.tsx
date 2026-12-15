@@ -6,6 +6,9 @@ import Link from "next/link"
 import { APPLY, EXPERIENCE_OPTIONS, PLAN_OPTIONS, PLAN_QUESTION, planInfoHref } from "@/content/membership"
 import { readAttribution } from "@/lib/attribution"
 import { TURNOVER } from "@/content/turnover"
+import { grantConsentOnSubmit } from "@/lib/consent"
+import FormConsent, { CONSENT_NEEDS_TICK } from "@/components/site/FormConsent"
+import { FORM_CONSENT } from "@/content/cookies"
 import s from "./apply.module.css"
 
 // Sends to /api/membership, which saves it to the "Apply for Membership" tab of the Google Sheet.
@@ -25,7 +28,7 @@ type Fields = {
     companyWebsite: string
     website: string // spam trap, stays empty for people
 }
-type Key = keyof Fields | "background"
+type Key = keyof Fields | "background" | "consent"
 type Errors = Partial<Record<Key, string>>
 
 const EMPTY: Fields = { plan: "", name: "", email: "", phone: "", city: "", company: "", designation: "", turnover: "", experience: "", linkedin: "", companyWebsite: "", website: "" }
@@ -40,7 +43,7 @@ const isLinkedIn = (v: string) => /^(https?:\/\/)?([a-z0-9-]+\.)*(linkedin\.com|
 const isWebsite = (v: string) => /^(https?:\/\/)?([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(:\d+)?([/?#]\S*)?$/i.test(v.trim())
 
 // Order matters: the first field with an error gets focus
-function validate(f: Fields): Errors {
+function validate(f: Fields, agreed: boolean): Errors {
     const e: Errors = {}
     if (!PLAN_OPTIONS.some((o) => o.text === f.plan)) e.plan = "Choose a membership plan."
     if (f.name.trim().length < 2) e.name = "Enter your full name."
@@ -57,6 +60,7 @@ function validate(f: Fields): Errors {
     if (linkedin && !isLinkedIn(linkedin)) e.linkedin = "Enter a LinkedIn link, like linkedin.com/in/yourname."
     if (site && !isWebsite(site)) e.companyWebsite = "Enter a website link, like yourcompany.com."
     if (!linkedin && !site) e.background = "Add your LinkedIn profile or your company website."
+    if (CONSENT_NEEDS_TICK && !agreed) e.consent = FORM_CONSENT.error
     return e
 }
 
@@ -107,6 +111,7 @@ function TextField({
 export default function ApplyForm() {
     const [f, setF] = useState<Fields>(EMPTY)
     const [errors, setErrors] = useState<Errors>({})
+    const [agreed, setAgreed] = useState(false) // only used when the consent is a checkbox
     const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle")
     const [serverError, setServerError] = useState("")
     const formRef = useRef<HTMLFormElement>(null)
@@ -132,13 +137,16 @@ export default function ApplyForm() {
     const submit = async (e: React.FormEvent) => {
         e.preventDefault()
         if (status === "sending") return
-        const errs = validate(f)
+        const errs = validate(f, agreed)
         setErrors(errs)
         const first = Object.keys(errs)[0]
         if (first) {
             formRef.current?.querySelector<HTMLElement>(`#apply-${first === "background" ? "linkedin" : first}`)?.focus()
             return
         }
+        // Same as "Accept all" on the cookie banner: loads Tag Manager now, so the
+        // success event below reaches the Meta Lead tag even if the banner was ignored
+        grantConsentOnSubmit()
         setStatus("sending")
         setServerError("")
         try {
@@ -341,17 +349,21 @@ export default function ApplyForm() {
                     </div>
                 )}
 
+                <FormConsent
+                    id="apply-consent"
+                    checked={agreed}
+                    onChange={(v) => {
+                        setAgreed(v)
+                        if (errors.consent) setErrors((p) => ({ ...p, consent: undefined }))
+                    }}
+                    error={errors.consent}
+                    className={s.consent}
+                    errorClassName={s.error}
+                />
                 <button type="submit" className={s.submit} disabled={sending} aria-busy={sending || undefined}>
                     {sending && <span aria-hidden className={s.spinner} />}
                     {sending ? APPLY.sending : APPLY.submit}
                 </button>
-                <p className={s.legal}>
-                    By submitting you agree to our{" "}
-                    <Link href="/privacy-policy" target="_blank">
-                        Privacy Policy
-                    </Link>
-                    .
-                </p>
             </form>
         </div>
     )

@@ -1,3 +1,15 @@
+// Consent above the submit button of every form (event popups and membership), shown by
+// components/site/FormConsent.tsx. Submitting counts as "Accept all" on the cookie banner.
+//   mode "line":     a line of text, no extra click (default)
+//   mode "checkbox": an unticked box the visitor must tick before submitting (stricter)
+export const FORM_CONSENT = {
+    mode: "line" as "line" | "checkbox",
+    text: "By submitting, you agree to Privé contacting you and using these details to measure our campaigns",
+    policyLead: ", as set out in our", // followed by the "Privacy Policy" link
+    policyLink: "Privacy Policy",
+    error: "Please tick the box to continue.",
+}
+
 // Cookie banner wording (components/site/CookieConsent.tsx). Edit the text here.
 // The category ids ("essential", "analytics", "ads") are used by the code: don't rename them.
 

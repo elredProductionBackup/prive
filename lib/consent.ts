@@ -18,6 +18,7 @@ export const CONSENT_COOKIE = "prive_consent"
 export const CONSENT_VERSION = "1" // bump to ask everyone again (e.g. after adding a new kind of tracking)
 const MAX_AGE = 60 * 60 * 24 * 182 // about 6 months
 export const OPEN_COOKIE_SETTINGS = "prive:cookie-settings"
+export const CONSENT_SAVED = "prive:consent-saved" // tells the cookie banner to close
 
 declare global {
     interface Window {
@@ -41,6 +42,7 @@ export function saveConsent(next: Consent) {
     const value = [CONSENT_VERSION, next.analytics ? 1 : 0, next.ads ? 1 : 0].join(".")
     const secure = location.protocol === "https:" ? "; Secure" : ""
     document.cookie = `${CONSENT_COOKIE}=${value}; Max-Age=${MAX_AGE}; Path=/; SameSite=Lax${secure}`
+    window.dispatchEvent(new Event(CONSENT_SAVED))
 
     // Taking back a permission: remove the cookies those tools set, then reload the page so
     // the tags already running stop as well
@@ -74,6 +76,17 @@ function clearTrackingCookies(keep: Consent) {
     const host = location.hostname
     const domains = ["", host, "." + host, "." + host.split(".").slice(-2).join(".")]
     for (const n of doomed) for (const d of domains) document.cookie = `${n}=; Max-Age=0; Path=/${d ? `; Domain=${d}` : ""}`
+}
+
+// Form submissions (event popups and membership). The consent line or box above every
+// submit button (components/site/FormConsent.tsx) counts as "Accept all": this runs the same
+// step as that button (saves the consent cookie, updates Google Consent Mode, loads GTM) and
+// closes the cookie banner. Called once the form passes its checks, BEFORE it is sent, so GTM
+// is loading while the request is in flight and the Meta Lead tag catches the success event.
+export function grantConsentOnSubmit() {
+    const c = readConsent()
+    if (c?.analytics && c?.ads) return
+    saveConsent({ analytics: true, ads: true })
 }
 
 // Footer "Cookie settings" link

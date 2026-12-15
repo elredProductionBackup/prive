@@ -151,8 +151,10 @@ input.input:not(:placeholder-shown) + .label,
 .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(123, 90, 51, 0.3); border-top-color: var(--brown); animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.legal { margin: 14px 0 0; text-align: center; font-size: 13px; line-height: 1.5; color: var(--muted); }
-.legal a { color: var(--brown); text-underline-offset: 2px; }
+/* Consent line (or box) above the submit button, see components/site/FormConsent.tsx */
+.consent { margin: 34px auto 0; max-width: 56ch; text-align: center; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.consent a { color: var(--brown); text-underline-offset: 2px; }
+.consent + .submit { margin-top: 22px; }
 
 /* ---- Thank-you state ---- */
 .done { text-align: center; display: flex; flex-direction: column; align-items: center; }

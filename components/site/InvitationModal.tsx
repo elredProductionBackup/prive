@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { useEffect, useMemo, useRef, useState } from "react"
-import Link from "next/link"
 import { AnimatePresence, motion } from "framer-motion"
 import { C, CloseIcon, F, Overlay, panelMotion, resetButton, roundBtn, useViewportWidth } from "@/components/events/ui"
 import { INVITATION_EVENT, type InvitationRequest, useScrollLock } from "@/lib/site"
@@ -10,6 +9,9 @@ import { captureAttribution, readAttribution } from "@/lib/attribution"
 import { checkLink, LINK_EXAMPLE } from "@/lib/link"
 import { TURNOVER } from "@/content/turnover"
 import { EVENT_PRICE, priceFor } from "@/content/event-price"
+import { grantConsentOnSubmit } from "@/lib/consent"
+import FormConsent, { CONSENT_NEEDS_TICK } from "@/components/site/FormConsent"
+import { FORM_CONSENT } from "@/content/cookies"
 
 // "Request an invitation" form. Opened by every Register / I am Interested button
 // (requestInvitation() in components/events/ui). Submissions go to /api/invitation.
@@ -17,10 +19,10 @@ import { EVENT_PRICE, priceFor } from "@/content/event-price"
 // how Tag Manager / Meta count each request.
 
 type Fields = { firstName: string; lastName: string; email: string; phone: string; city: string; company: string; designation: string; turnover: string; notes: string; website: string }
-type Errors = Partial<Record<keyof Fields, string>>
+type Errors = Partial<Record<keyof Fields | "consent", string>>
 const EMPTY: Fields = { firstName: "", lastName: "", email: "", phone: "", city: "", company: "", designation: "", turnover: "", notes: "", website: "" }
 
-function validate(f: Fields, askCity: boolean): Errors {
+function validate(f: Fields, askCity: boolean, agreed: boolean): Errors {
     const e: Errors = {}
     if (!f.firstName.trim()) e.firstName = "Please enter your first name."
     if (!f.lastName.trim()) e.lastName = "Please enter your last name."
@@ -34,6 +36,7 @@ function validate(f: Fields, askCity: boolean): Errors {
     if (f.designation.trim().length < 2) e.designation = "Please enter your designation."
     if (!TURNOVER.options.includes(f.turnover)) e.turnover = TURNOVER.error
     if (!f.notes.trim()) e.notes = "Please tell us why you should get complimentary access"
+    if (CONSENT_NEEDS_TICK && !agreed) e.consent = FORM_CONSENT.error
     return e
 }
 
@@ -84,6 +87,7 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
     const askCity = cities.length > 1
     const [f, setF] = useState<Fields>(() => ({ ...EMPTY, city: cities.length === 1 ? cities[0] : "" }))
     const [errors, setErrors] = useState<Errors>({})
+    const [agreed, setAgreed] = useState(false) // only used when the consent is a checkbox
     const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle")
     const [serverError, setServerError] = useState("")
     const firstRef = useRef<HTMLInputElement>(null)
@@ -122,7 +126,7 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
     const submit = async (e: React.FormEvent) => {
         e.preventDefault()
         if (status === "sending") return
-        const errs = validate(f, askCity)
+        const errs = validate(f, askCity, agreed)
         setErrors(errs)
         setShowLink(true)
         if (Object.keys(errs).length) {
@@ -130,6 +134,9 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
             formRef.current?.querySelector<HTMLElement>(`#inv-${first}`)?.focus()
             return
         }
+        // Same as "Accept all" on the cookie banner: loads Tag Manager now, so the
+        // success event below reaches the Meta Lead tag even if the banner was ignored
+        grantConsentOnSubmit()
         setStatus("sending")
         setServerError("")
         try {
@@ -349,6 +356,18 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                                     </div>
                                 )}
 
+                                <FormConsent
+                                    id="inv-consent"
+                                    checked={agreed}
+                                    onChange={(v) => {
+                                        setAgreed(v)
+                                        if (errors.consent) setErrors((p) => ({ ...p, consent: undefined }))
+                                    }}
+                                    error={errors.consent}
+                                    style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, color: C.muted, textAlign: "center" }}
+                                    linkStyle={{ color: C.label, textUnderlineOffset: 2 }}
+                                    errorStyle={errorStyle}
+                                />
                                 <motion.button
                                     type="submit"
                                     disabled={status === "sending"}
@@ -358,13 +377,6 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                                     {status === "sending" && <span aria-hidden className="inv-spin" style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid rgba(255,255,255,.4)", borderTopColor: "#fff", display: "block" }} />}
                                     {status === "sending" ? "Sending…" : "Send request"}
                                 </motion.button>
-                                <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: C.muted, textAlign: "center" }}>
-                                    By sending this request you agree to our{" "}
-                                    <Link href="/privacy-policy" target="_blank" style={{ color: C.label, textUnderlineOffset: 2 }}>
-                                        Privacy Policy
-                                    </Link>
-                                    .
-                                </p>
                             </motion.form>
                         )}
                     </AnimatePresence>

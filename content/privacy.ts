@@ -10,7 +10,7 @@ export type PrivacySection = { id: string; title: string; blocks: PrivacyBlock[]
 export const PRIVACY_META = {
     title: "Privacy Policy",
     summary: "What we collect when you visit our website, register for a programme or take part in the Privé Network, why, and the choices you have.",
-    lastUpdated: "Last updated 10 December 2026",
+    lastUpdated: "Last updated 16 December 2026",
     jurisdiction: "Governed by the laws of India",
     email: "info@theprive.network",
 }
@@ -70,6 +70,7 @@ export const PRIVACY: PrivacySection[] = [
             },
             "When you first visit, we ask which of these you allow. Analytics and advertising tools, which we manage through Google Tag Manager, are not loaded until you agree. Your choice is kept for six months, and you can change it at any time from the Cookie settings link at the foot of every page. If you withdraw consent, we remove the cookies those tools set on our website.",
             "If you allow them, these tools are also told when you submit an enquiry or registration form, so we can see which campaigns lead to enquiries and registrations. They are told that a form was submitted, not what you wrote in it.",
+            "Our enquiry, registration and membership forms say, above the submit button, that by submitting you agree to Privé contacting you and using your details to measure our campaigns. Submitting one of these forms counts as allowing analytics and advertising cookies, including Meta measurement through the Meta Pixel, in the same way as choosing \"Accept all\" on the cookie banner. You can withdraw this at any time from Cookie settings.",
             "You can also block or delete cookies in your browser settings, and manage how Meta uses information for ads in your Facebook or Instagram ad settings.",
         ],
     },
