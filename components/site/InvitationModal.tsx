@@ -16,13 +16,14 @@ import { EVENT_PRICE, priceFor } from "@/content/event-price"
 // On success it pushes `invitation_request_submitted` to the GTM dataLayer, which is
 // how Tag Manager / Meta count each request.
 
-type Fields = { name: string; email: string; phone: string; city: string; company: string; designation: string; turnover: string; notes: string; website: string }
+type Fields = { firstName: string; lastName: string; email: string; phone: string; city: string; company: string; designation: string; turnover: string; notes: string; website: string }
 type Errors = Partial<Record<keyof Fields, string>>
-const EMPTY: Fields = { name: "", email: "", phone: "", city: "", company: "", designation: "", turnover: "", notes: "", website: "" }
+const EMPTY: Fields = { firstName: "", lastName: "", email: "", phone: "", city: "", company: "", designation: "", turnover: "", notes: "", website: "" }
 
 function validate(f: Fields, askCity: boolean): Errors {
     const e: Errors = {}
-    if (f.name.trim().length < 2) e.name = "Please enter your full name."
+    if (!f.firstName.trim()) e.firstName = "Please enter your first name."
+    if (!f.lastName.trim()) e.lastName = "Please enter your last name."
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) e.email = "Please enter a valid email address."
     const digits = f.phone.replace(/\D/g, "")
     if (!/^[+\d()\-.\s]+$/.test(f.phone.trim()) || digits.length < 8 || digits.length > 15) e.phone = "Please enter a valid phone number, with country code if outside India."
@@ -137,7 +138,8 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     eventId: req.eventId,
-                    name: f.name.trim(),
+                    firstName: f.firstName.trim(),
+                    lastName: f.lastName.trim(),
                     email: f.email.trim(),
                     phone: f.phone.trim(),
                     city: f.city,
@@ -221,7 +223,7 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                                         <path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
                                     </svg>
                                 </div>
-                                <div style={{ marginTop: 18, fontFamily: F.serif, fontSize: 22, fontWeight: 600 }}>Thank you, {f.name.trim().split(/\s+/)[0]}.</div>
+                                <div style={{ marginTop: 18, fontFamily: F.serif, fontSize: 22, fontWeight: 600 }}>Thank you, {f.firstName.trim()}.</div>
                                 <p style={{ margin: "10px auto 0", maxWidth: 380, fontSize: 16, lineHeight: 1.5, color: C.muted }}>
                                     We’ve received your request. The Privé team will be in touch with you shortly.
                                 </p>
@@ -231,9 +233,15 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                             </motion.div>
                         ) : (
                             <motion.form key="form" ref={formRef} onSubmit={submit} noValidate initial={false} exit={{ opacity: 0 }} style={{ marginTop: 26, display: "flex", flexDirection: "column", gap: 18 }}>
-                                <Field id="inv-name" label="Full name" error={errors.name}>
-                                    <input ref={firstRef} id="inv-name" className="inv-input" type="text" autoComplete="name" maxLength={120} value={f.name} onChange={set("name")} aria-invalid={!!errors.name} aria-describedby={errors.name ? "inv-name-error" : undefined} />
-                                </Field>
+                                {/* Both required. Sent separately; the server joins them into "name", so the sheet's Name column is unchanged. */}
+                                <div style={{ display: "grid", gridTemplateColumns: mobile ? "1fr" : "1fr 1fr", gap: 18 }}>
+                                    <Field id="inv-firstName" label="First name" error={errors.firstName}>
+                                        <input ref={firstRef} id="inv-firstName" className="inv-input" type="text" autoComplete="given-name" maxLength={60} value={f.firstName} onChange={set("firstName")} aria-invalid={!!errors.firstName} aria-describedby={errors.firstName ? "inv-firstName-error" : undefined} />
+                                    </Field>
+                                    <Field id="inv-lastName" label="Last name" error={errors.lastName}>
+                                        <input id="inv-lastName" className="inv-input" type="text" autoComplete="family-name" maxLength={60} value={f.lastName} onChange={set("lastName")} aria-invalid={!!errors.lastName} aria-describedby={errors.lastName ? "inv-lastName-error" : undefined} />
+                                    </Field>
+                                </div>
                                 <Field id="inv-email" label="Email" error={errors.email}>
                                     <input id="inv-email" className="inv-input" type="email" inputMode="email" autoComplete="email" maxLength={200} value={f.email} onChange={set("email")} aria-invalid={!!errors.email} aria-describedby={errors.email ? "inv-email-error" : undefined} />
                                 </Field>

@@ -13,7 +13,7 @@ import { TURNOVER } from "@/content/turnover"
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
-const MAX = { name: 120, email: 200, phone: 25, company: 300, designation: 120, notes: 2000, page: 500 }
+const MAX = { firstName: 60, lastName: 60, email: 200, phone: 25, company: 300, designation: 120, notes: 2000, page: 500 }
 
 // Light per-instance limit so one visitor can't flood the inbox
 const hits = new Map<string, number[]>()
@@ -46,7 +46,8 @@ export async function POST(req: Request) {
     const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown"
     if (limited(ip)) return fail("Too many requests. Please wait a few minutes and try again.", 429)
 
-    const name = str(body.name, MAX.name)
+    const firstName = str(body.firstName, MAX.firstName)
+    const lastName = str(body.lastName, MAX.lastName)
     const email = str(body.email, MAX.email)
     const phone = str(body.phone, MAX.phone)
     const link = checkLink(str(body.company, MAX.company))
@@ -57,7 +58,9 @@ export async function POST(req: Request) {
     const eventId = str(body.eventId, 80)
 
     const digits = phone.replace(/\D/g, "")
-    if (name.length < 2) return fail("Please enter your full name.", 400)
+    if (!firstName) return fail("Please enter your first name.", 400)
+    if (!lastName) return fail("Please enter your last name.", 400)
+    const name = `${firstName} ${lastName}` // one "Name" column in the sheet, so the Apps Script needs no change
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail("Please enter a valid email address.", 400)
     if (!/^[+\d()\-.\s]+$/.test(phone) || digits.length < 8 || digits.length > 15) return fail("Please enter a valid phone number.", 400)
     if (!link.ok) return fail(link.error, 400)
