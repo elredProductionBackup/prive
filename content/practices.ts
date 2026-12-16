@@ -117,7 +117,7 @@ export const TIERS: { label: string; amount: string; description: string; experi
 ]
 
 export const INCLUDES: { title: string; text: string }[] = [
-    { title: "Signature Practises", text: "Problem solving workshops with world class international faculty" },
-    { title: "Insights", text: "Candid conversations with leading business minds." },
-    { title: "Growth Cohort", text: "Small peer groups working through growth challenges together." },
+    { title: "12 Signature Practises", text: "Problem solving workshops with world class international faculty" },
+    { title: "24 Operational Leaders", text: "Candid conversations with leading business minds." },
+    { title: "12 Growth Cohort", text: "Small peer groups working through growth challenges together." },
 ]
