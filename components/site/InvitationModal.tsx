@@ -81,7 +81,7 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
     const vw = useViewportWidth()
     const mobile = vw < 640
     const pad = mobile ? 20 : 36
-    const price = priceFor(req.eventId) // shown under the date and city; set in content/event-price.ts
+    const price = priceFor(req.eventId) // shown discreetly at the bottom of the form; set in content/event-price.ts
     // Events in 2+ cities (Navin, Oded 2027, Danny…) ask which one; a single city is filled in for them
     const cities = req.cities || []
     const askCity = cities.length > 1
@@ -215,13 +215,6 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                             <CloseIcon />
                         </motion.button>
                     </div>
-                    {price && (
-                        <div style={{ marginTop: 20, paddingTop: 16, borderTop: `1px solid ${C.line}`, display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12 }}>
-                            <span style={{ fontSize: 12.5, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: C.label }}>{EVENT_PRICE.label}</span>
-                            <span style={{ fontFamily: F.serif, fontSize: mobile ? 21 : 23, fontWeight: 600, lineHeight: 1, color: C.text, letterSpacing: "-0.01em" }}>{price}</span>
-                        </div>
-                    )}
-
                     <AnimatePresence mode="wait" initial={false}>
                         {status === "done" ? (
                             <motion.div key="done" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} role="status" aria-live="polite" style={{ marginTop: 32, textAlign: "center", padding: mobile ? "12px 0 0" : "8px 12px 4px" }}>
@@ -340,6 +333,19 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                                         ))}
                                     </select>
                                 </Field>
+                                {/* Event fee, shown discreetly above the last question (only for events in content/event-price.ts) */}
+                                {price && (
+                                    <div style={{ margin: "4px 0 6px", padding: "20px 0 0", borderTop: `1px solid ${C.line}`, textAlign: "center", fontSize: 14, lineHeight: 1.5, color: C.muted }}>
+                                        <div style={{ fontSize: 15 }}>
+                                            {EVENT_PRICE.label}: {price}
+                                        </div>
+                                        {EVENT_PRICE.lines.map((l) => (
+                                            <div key={l} style={{ marginTop: 4 }}>
+                                                {l}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
                                 <Field id="inv-notes" label="Tell us why you should get complimentary access" error={errors.notes}>
                                     <textarea id="inv-notes" className="inv-input" maxLength={2000} placeholder="A few lines about you, your work and what you’d bring to the room" value={f.notes} onChange={set("notes")} aria-invalid={!!errors.notes} aria-describedby={errors.notes ? "inv-notes-error" : undefined} />
                                 </Field>
@@ -375,7 +381,7 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                                     style={{ ...resetButton, height: 54, borderRadius: 999, background: C.accent, color: "#fff", fontSize: 17, fontWeight: 500, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, opacity: status === "sending" ? 0.8 : 1, cursor: status === "sending" ? "progress" : "pointer" }}
                                 >
                                     {status === "sending" && <span aria-hidden className="inv-spin" style={{ width: 16, height: 16, borderRadius: "50%", border: "2px solid rgba(255,255,255,.4)", borderTopColor: "#fff", display: "block" }} />}
-                                    {status === "sending" ? "Sending…" : "Send request"}
+                                    {status === "sending" ? "Sending…" : "Apply"}
                                 </motion.button>
                             </motion.form>
                         )}
