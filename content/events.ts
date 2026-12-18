@@ -500,7 +500,7 @@ export const EVENTS: PracticeEvent[] = [
     /* ───────────── Upcoming ───────────── */
     {
         id: "seeing-past-the-order",
-        carousel: true,
+        carousel: false,
         title: "Seeing Past the Order: Demand, Distribution and Digital Intelligence",
         teams: ["Operations & Supply Chain"],
         days: range("2026-12-14", "2026-12-17"),
