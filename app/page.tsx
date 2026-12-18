@@ -7,6 +7,7 @@ import MainContent from "@/components/practices/MainContent"
 import WhenCarousel from "@/components/events/WhenCarousel"
 import MonthCalendar from "@/components/events/MonthCalendar"
 import PreviouslyCarousel from "@/components/events/PreviouslyCarousel"
+import Testimonials from "@/components/site/Testimonials"
 import { AFFILIATION_NOTE, MEMBERSHIP_NOTE, NOT_LIST } from "@/content/site"
 
 export const metadata: Metadata = pageMetadata({ title: HOME_TITLE, description: DEFAULT_DESCRIPTION, path: "/" })
@@ -31,6 +32,9 @@ export default function Home() {
                         </div>
                     </section>
 
+                    {/* Member testimonials — move this one line to reposition the whole section */}
+                    <Testimonials />
+                    
                     <section id="calendar" className="calendar" aria-label="Calendar">
                         <WhenCarousel />
                         <MonthCalendar />
@@ -40,6 +44,8 @@ export default function Home() {
                         <h2 id="previously" className="section-title center">Previously at Privé</h2>
                         <PreviouslyCarousel />
                     </section>
+
+
 
                     <section className="not" aria-labelledby="not">
                         <div className="wrap">

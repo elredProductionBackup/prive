@@ -1,0 +1,119 @@
+/* Testimonials section (components/site/Testimonials.tsx) */
+.section {
+    padding: clamp(56px, 7vw, 96px) 0;
+    background: linear-gradient(180deg, #fdfcfa 0%, #f6f1ea 100%);
+    overflow: hidden;
+}
+
+.head { max-width: 720px; margin: 0 auto clamp(28px, 4vw, 44px); padding: 0 24px; text-align: center; }
+.head :global(.section-title) { margin-bottom: 0; }
+.head :global(.section-title)::after {
+    content: "";
+    display: block;
+    width: 56px;
+    height: 2px;
+    margin: 0.45em auto 0;
+    border-radius: 2px;
+    background: var(--gold);
+}
+.intro { margin: 18px 0 0; font-family: var(--sans); font-size: 15px; line-height: 1.6; color: var(--muted); }
+
+/* Desktop: all cards in one centred row */
+.row {
+    --gap: clamp(14px, 1.8vw, 24px);
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    gap: var(--gap);
+    max-width: calc(var(--count) * 270px + (var(--count) - 1) * 24px);
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.card {
+    position: relative;
+    margin: 0;
+    aspect-ratio: var(--aspect, 9 / 16);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #1b1916;
+    box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--delay, 0ms), box-shadow 0.35s ease;
+}
+.card.in { opacity: 1; transform: none; }
+.card.in:hover { transform: translateY(-4px); box-shadow: 0 28px 52px -22px rgba(0, 0, 0, 0.55); transition-delay: 0ms; }
+.card.in.isPlaying { transform: none; }
+
+.video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #1b1916; }
+.isPlaying .video { object-fit: contain; }
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+    background: transparent;
+}
+.overlay.withNames { background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.18) 40%, transparent 65%); }
+.overlay:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
+
+.play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    padding-left: 3px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.16);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    transform: translate(-50%, -50%);
+    transition: transform 0.25s ease, background-color 0.25s ease;
+}
+.overlay:hover .play { transform: translate(-50%, -50%) scale(1.08); background: rgba(201, 161, 74, 0.55); }
+
+.caption { position: absolute; left: 18px; right: 18px; bottom: 18px; color: #fff; }
+.rule { display: block; width: 28px; height: 1.5px; margin-bottom: 10px; background: #c7a978; }
+.name { display: block; font-family: var(--serif); font-size: clamp(17px, 1.5vw, 20px); line-height: 1.2; }
+.role { display: block; margin-top: 6px; font-family: var(--sans); font-size: 10.5px; font-weight: 600; letter-spacing: 1.3px; text-transform: uppercase; color: rgba(255, 255, 255, 0.82); }
+
+.dots { display: none; }
+
+/* Tablet: two per row */
+@media (max-width: 900px) {
+    .row { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 600px; }
+}
+
+/* Mobile: swipe row with dots */
+@media (max-width: 640px) {
+    .row {
+        display: flex;
+        gap: 14px;
+        max-width: none;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        padding: 6px 14vw 10px;
+    }
+    .row::-webkit-scrollbar { display: none; }
+    .card { flex: 0 0 72vw; max-width: 300px; scroll-snap-align: center; }
+    .card.in:hover { transform: none; }
+
+    .dots { display: flex; justify-content: center; gap: 8px; margin-top: 22px; }
+    .dot { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 999px; background: #d5ceca; cursor: pointer; transition: width 0.3s ease, background-color 0.3s ease; }
+    .dotOn { width: 26px; background: #775e36; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card, .play, .dot { transition: none; }
+    .card { opacity: 1; transform: none; }
+}

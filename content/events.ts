@@ -610,6 +610,7 @@ export const EVENTS: PracticeEvent[] = [
             at("6th January", "Hyderabad", HYD_PEARL_CLUB),
             at("7th January", "Bangalore", BLR_MARRIOTT_UB),
         ],
+        audience: "For executive leaders, decision makers, managers and directors in data-intensive roles, cross-functional leaders and entrepreneurs.",
         register: true,
         media: { type: "image", src: ODED, alt: "Prof. Oded Netzer, Columbia Business School" },
         speaker: {
@@ -640,6 +641,7 @@ export const EVENTS: PracticeEvent[] = [
             at("8th January", "Mumbai", MUMBAI_TAJ),
             at("9th January", "Delhi", DEL_JW_AEROCITY),
         ],
+        audience: "For executives, owners and aspiring entrepreneurs from any industry who want to learn how to use entrepreneurship to invent the future today.",
         register: true,
         media: { type: "video", src: `${CLD}/video/upload/v1794488595/danny_india_reel_lppo9j.mp4`, poster: DANNY },
         speaker: {

@@ -8,7 +8,6 @@ import { INVITATION_EVENT, type InvitationRequest, useScrollLock } from "@/lib/s
 import { captureAttribution, readAttribution } from "@/lib/attribution"
 import { checkLink, LINK_EXAMPLE } from "@/lib/link"
 import { TURNOVER } from "@/content/turnover"
-import { EVENT_PRICE, priceFor } from "@/content/event-price"
 import { grantConsentOnSubmit } from "@/lib/consent"
 import FormConsent, { CONSENT_NEEDS_TICK } from "@/components/site/FormConsent"
 import { FORM_CONSENT } from "@/content/cookies"
@@ -81,7 +80,6 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
     const vw = useViewportWidth()
     const mobile = vw < 640
     const pad = mobile ? 20 : 36
-    const price = priceFor(req.eventId) // shown discreetly at the bottom of the form; set in content/event-price.ts
     // Events in 2+ cities (Navin, Oded 2027, Danny…) ask which one; a single city is filled in for them
     const cities = req.cities || []
     const askCity = cities.length > 1
@@ -333,19 +331,6 @@ function Panel({ req, onClose }: { req: InvitationRequest; onClose: () => void }
                                         ))}
                                     </select>
                                 </Field>
-                                {/* Event fee, shown discreetly above the last question (only for events in content/event-price.ts) */}
-                                {price && (
-                                    <div style={{ margin: "4px 0 6px", padding: "20px 0 0", borderTop: `1px solid ${C.line}`, textAlign: "center", fontSize: 14, lineHeight: 1.5, color: C.muted }}>
-                                        <div style={{ fontSize: 15 }}>
-                                            {EVENT_PRICE.label}: {price}
-                                        </div>
-                                        {EVENT_PRICE.lines.map((l) => (
-                                            <div key={l} style={{ marginTop: 4 }}>
-                                                {l}
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
                                 <Field id="inv-notes" label="Tell us why you should get complimentary access" error={errors.notes}>
                                     <textarea id="inv-notes" className="inv-input" maxLength={2000} placeholder="A few lines about you, your work and what you’d bring to the room" value={f.notes} onChange={set("notes")} aria-invalid={!!errors.notes} aria-describedby={errors.notes ? "inv-notes-error" : undefined} />
                                 </Field>
